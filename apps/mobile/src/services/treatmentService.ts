@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from './api';
 import type { Treatment } from './treatmentStorage';
+import { toLocalDateKey, todayLocal } from '@/src/utils/localDate';
 export { getTreatmentDates, getDaysRemaining, getProgress } from './treatmentStorage';
 export type { Treatment } from './treatmentStorage';
 
@@ -44,7 +45,7 @@ function apiToLocal(item: any, localIds?: LocalTreatmentIds): Treatment {
     frequencia: item.frequency,
     horaInicio: item.startTime,
     dataFim: item.endDate ? isoToDDMMYYYY(item.endDate) : '',
-    startDate: item.createdAt ? item.createdAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
+    startDate: item.createdAt ? toLocalDateKey(new Date(item.createdAt)) : todayLocal(),
     nomeMedico: item.doctorName,
     contatoMedico: item.doctorContact,
     nomeHospital: item.hospitalName,

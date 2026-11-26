@@ -7,6 +7,7 @@ import { globalStyles } from '@/src/styles/global';
 import treatmentService, { Treatment, getTreatmentDates, getDaysRemaining, getProgress } from '@/src/services/treatmentService';
 import { Ionicons } from '@expo/vector-icons';
 import { withConsent } from '@/src/components/auth/ConsentGate';
+import { todayLocal } from '@/src/utils/localDate';
 
 LocaleConfig.locales['pt-br'] = {
   monthNames: ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
@@ -63,7 +64,6 @@ function CalendarioInterativo() {
   const [dayTreatments, setDayTreatments] = useState<Treatment[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const today = new Date().toISOString().split('T')[0];
   const currentMonth = new Date().getMonth() + 1;
   const campaign = CAMPAIGNS[currentMonth];
 
@@ -80,6 +80,8 @@ function CalendarioInterativo() {
         });
       });
 
+      // Calculado a cada foco: a aba continua montada depois da meia-noite.
+      const today = todayLocal();
       marks[today] = {
         ...(marks[today] ?? { dots: [] }),
         selected: true,

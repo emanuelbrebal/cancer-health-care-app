@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { addDays, diffInDays, parseDateKey, toLocalDateKey, todayLocal } from '@/src/utils/localDate';
 
 const STORAGE_KEY = 'oncomente-treatments';
 
@@ -27,7 +28,7 @@ async function save(treatment: Omit<Treatment, 'id' | 'startDate'>): Promise<Tre
   const newItem: Treatment = {
     ...treatment,
     id: Date.now().toString(),
-    startDate: new Date().toISOString().split('T')[0],
+    startDate: todayLocal(),
   };
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([...all, newItem]));
   return newItem;
@@ -36,7 +37,7 @@ async function save(treatment: Omit<Treatment, 'id' | 'startDate'>): Promise<Tre
 async function update(id: string, data: Partial<Omit<Treatment, 'id'>>): Promise<void> {
   const all = await getAll();
   const updated = all.map((t) =>
-    t.id === id ? { ...t, ...data, startDate: new Date().toISOString().split('T')[0] } : t,
+    t.id === id ? { ...t, ...data, startDate: todayLocal() } : t,
   );
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
 }
@@ -55,12 +56,10 @@ async function setNotificationIds(id: string, notificationIds: string[]): Promis
 export function getTreatmentDates(treatment: Treatment): string[] {
   const [day, month, year] = treatment.dataFim.split('/').map(Number);
   const end = new Date(year, month - 1, day);
-  const start = new Date(treatment.startDate);
   const dates: string[] = [];
-  const cur = new Date(start);
-  while (cur <= end) {
-    dates.push(cur.toISOString().split('T')[0]);
-    cur.setDate(cur.getDate() + 1);
+  // Compara como Date: com dataFim vazia, `end` é inválido e a lista sai vazia.
+  for (let key = treatment.startDate; parseDateKey(key) <= end; key = addDays(key, 1)) {
+    dates.push(key);
   }
   return dates;
 }
@@ -77,10 +76,9 @@ export function getDaysRemaining(treatment: Treatment): number {
 export function getProgress(treatment: Treatment): number {
   const [day, month, year] = treatment.dataFim.split('/').map(Number);
   const end = new Date(year, month - 1, day);
-  const start = new Date(treatment.startDate);
-  const today = new Date();
-  const total = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-  const elapsed = Math.ceil((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  // Contagem inclusiva: o dia de início e o de término fazem parte do ciclo.
+  const total = diffInDays(treatment.startDate, toLocalDateKey(end)) + 1;
+  const elapsed = diffInDays(treatment.startDate, todayLocal()) + 1;
   if (total <= 0) return 100;
   return Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
 }
