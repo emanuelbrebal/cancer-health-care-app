@@ -14,8 +14,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/src/components/ds/States
 import { color, iconSize, layout, radius, shadow, space, touch, typography } from '@/src/constants/tokens';
 import { withConsent } from '@/src/components/auth/ConsentGate';
 import { calcStreak } from '@/src/utils/diaryStreak';
-
-const today = () => new Date().toISOString().slice(0, 10);
+import { apiDateToKey, parseDateKey, todayLocal } from '@/src/utils/localDate';
 
 // 404 = usuário ainda sem registros (vazio, não erro).
 async function fetchEntries(): Promise<DailyLog[]> {
@@ -28,7 +27,7 @@ async function fetchEntries(): Promise<DailyLog[]> {
 }
 
 const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  parseDateKey(apiDateToKey(dateString)).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function DiaryIndex() {
   const router = useRouter();
@@ -51,8 +50,10 @@ function DiaryIndex() {
   }, []));
 
   const entries = data ?? [];
-  const todayEntry = entries.find((e) => e.date?.slice(0, 10) === today()) ?? null;
-  const streak = calcStreak(entries);
+  const today = todayLocal();
+  const dateKeys = entries.map((e) => apiDateToKey(e.date));
+  const todayEntry = entries.find((e) => apiDateToKey(e.date) === today) ?? null;
+  const streak = calcStreak(dateKeys, today);
   const filtered = entries.filter((e) => e.title.toLowerCase().includes(search.trim().toLowerCase()));
 
   const handleExpand = async (id: string) => {

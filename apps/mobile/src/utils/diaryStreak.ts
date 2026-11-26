@@ -1,13 +1,12 @@
-import type { DailyLog } from '@/src/services/diaryService';
+import { addDays } from './localDate';
 
-export const calcStreak = (data: DailyLog[]): number => {
-  let s = 0;
-  const cursor = new Date();
-  for (const entry of data) {
-    const entryDate = entry.date?.slice(0, 10);
-    const cursorDate = cursor.toISOString().slice(0, 10);
-    if (entryDate === cursorDate) { s++; cursor.setDate(cursor.getDate() - 1); }
-    else break;
+export function calcStreak(dateKeys: string[], today: string): number {
+  let streak = 0;
+  let cursor = today;
+  for (const key of dateKeys) {
+    if (key !== cursor) break;
+    streak++;
+    cursor = addDays(cursor, -1);
   }
-  return s;
-};
+  return streak;
+}
