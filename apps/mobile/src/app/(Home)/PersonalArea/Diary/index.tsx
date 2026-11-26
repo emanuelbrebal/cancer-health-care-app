@@ -13,20 +13,9 @@ import { ConfirmDialog } from '@/src/components/ds/ConfirmDialog';
 import { EmptyState, ErrorState, LoadingState } from '@/src/components/ds/States';
 import { color, iconSize, layout, radius, shadow, space, touch, typography } from '@/src/constants/tokens';
 import { withConsent } from '@/src/components/auth/ConsentGate';
+import { calcStreak } from '@/src/utils/diaryStreak';
 
 const today = () => new Date().toISOString().slice(0, 10);
-
-const calcStreak = (data: DailyLog[]): number => {
-  let s = 0;
-  const cursor = new Date();
-  for (const entry of data) {
-    const entryDate = entry.date?.slice(0, 10);
-    const cursorDate = cursor.toISOString().slice(0, 10);
-    if (entryDate === cursorDate) { s++; cursor.setDate(cursor.getDate() - 1); }
-    else break;
-  }
-  return s;
-};
 
 // 404 = usuário ainda sem registros (vazio, não erro).
 async function fetchEntries(): Promise<DailyLog[]> {
