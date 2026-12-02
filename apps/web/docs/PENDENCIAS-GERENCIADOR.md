@@ -10,7 +10,7 @@
   API NestJS + Prisma em `apps/backend`, consumida por `VITE_API_URL`. Deploy: `apps/web/Dockerfile` (nginx).
 - **Conclusão estimada:** escopo dos PRDs 01–05 implementado, mais capas por upload. Falta **rodar os e2e** e o
   **teste manual**, que não puderam ser feitos no ambiente de análise (ver seção 6).
-- **Verificado no ambiente de análise:** backend 89 testes unitários, web 68, typecheck dos 3 apps, lint, build;
+- **Verificado no ambiente de análise:** backend 93 testes unitários, web 68, typecheck dos 3 apps, lint, build;
   telas novas fotografadas com API simulada, 0 violações axe e 0 erros de CSP servidas pelo nginx do painel.
 
 **Bloqueios que restam**
@@ -50,7 +50,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe
 - [x] Loading, erro e vazio nas telas novas; axe 0 violações (lista, detalhe, modais, privacidade, formulários com capa).
 - [ ] **P2 · P** — Ilustração do login ainda é ícone Lucide (D13).
 - [ ] **P2 · P** — Sem tela para consultar a trilha `admin_action_logs` (fora do PRD).
-- [ ] **P2 · P** — Capas enviadas e nunca salvas num item ficam órfãs no disco (limpeza periódica, fora do plano).
+- [x] **P2 · P** — Capas órfãs (enviadas e nunca salvas): `CoverJanitor` apaga, uma vez por dia em produção, as com mais de 24 h que nenhum item usa (inclusive inativos).
 
 ## 5. Segurança e LGPD
 
@@ -62,7 +62,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe
 | S4 | Painel sem forma de deploy nem headers | ✅ `apps/web/Dockerfile` + nginx com CSP, `frame-ancestors 'none'`, nosniff; serviço `web` (perfil `painel`) |
 | S5 | Papel e status vêm do JWT: conta suspensa ou excluída segue com acesso por até 15 min | 🟡 aceito (TTL 15 min, refresh revogado na hora); rever se a banca questionar |
 | S6 | Suspensão e exclusão sem trilha | ✅ `admin_action_logs` |
-| S7 | `npm audit` | 🟡 patches aplicados e `sharp` 0.35.6; restam **`nodemailer` 8 → 10** e **`prisma` 6 → 7** (versão maior, testar envio de e-mail e o motor do banco antes) |
+| S7 | `npm audit` | 🟡 patches aplicados, `sharp` 0.35.6 e `nodemailer` 10 (e-mail de redefinição conferido num SMTP local). Resta **`prisma` 6 → 7** (versão maior, muda a forma de conectar ao banco; testar com calma) |
 | S8 | `package-lock.json` do backend e do web dessincronizados: o `npm ci` do Dockerfile falhava na `main` | ✅ regenerados e conferidos com `npm ci` isolado |
 
 Já estava bem resolvido (evidência para a banca): access token só em memória; refresh em cookie
