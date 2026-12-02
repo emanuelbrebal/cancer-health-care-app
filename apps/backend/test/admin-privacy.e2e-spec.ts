@@ -134,7 +134,11 @@ describe('Privacidade no painel (e2e)', () => {
       (x: { purpose: string }) => x.purpose === 'NOTIFICATIONS',
     );
 
-    expect(notif).toMatchObject({ granted: 0, notGranted: 12, outdated: '< 5' });
+    expect(notif).toMatchObject({
+      granted: 0,
+      notGranted: 12,
+      outdated: '< 5',
+    });
     expect(res.body.byVersion).toContainEqual({
       termVersion: '0.1',
       current: false,
