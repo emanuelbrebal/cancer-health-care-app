@@ -13,9 +13,9 @@
 - **Qualidade hoje:** `lint` limpo, `test` 55/55 (Vitest), `build` ok (bundle único de 502 kB).
 - **Conclusão estimada:** ~70% do escopo dos PRDs (01, 02 e 03 completos; 04 parcial; 05 e capas não iniciados).
 
-**Os 3 maiores bloqueios**
-1. API entrega ao painel dados pessoais que o PRD manda não expor (telefone, nascimento, foto) — o front só esconde.
-2. ADMIN pode editar e-mail/dados de qualquer conta via `PATCH /users/:id`, contra o PRD 04.
+**Os maiores bloqueios**
+1. ~~API entrega ao painel telefone, nascimento e foto~~ — resolvido em `fix/AdminUserPrivacy` (S1).
+2. ~~ADMIN edita e-mail/dados de qualquer conta~~ — resolvido em `fix/AdminUserPrivacy` (S2).
 3. Suspender/reativar conta, motivo da exclusão e PRD 05 (consentimentos) ainda não existem no backend.
 
 ## 2. Casos de uso
@@ -45,7 +45,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 - [x] Todas as chamadas de `src/services/{auth,content,users}.ts` têm rota correspondente no backend (conferido contra os controllers).
 - [ ] **P1 · M** — `GET /users` sem `status`, `search`, `page`: o painel baixa até 500 contas e filtra no cliente (`user.controller.ts:34-39`).
 - [ ] **P1 · P** — `DELETE /users/:id` não aceita `reason`, embora `UsersService.remove(id, reason?)` exista (`user.controller.ts:82`).
-- [ ] **P1 · P** — Tipo `AdminUser` do front declara `phone_number`, `birthday`, `profile_picture` (`src/types/user.ts:13-15`); remover junto com o item S1.
+- [x] **P1 · P** — Lista e detalhe de usuários usam o tipo `ManagedUser` (sem telefone, nascimento e foto; com `status` e `suspendedAt`) — feito com o S1.
 - Endpoints do backend sem tela no painel: `consents/*`, `daily-logs/*`, `personal/treatments/*`, `ai-support/*` — **correto**, são do app (o PRD proíbe dados de saúde no painel).
 
 ## 4. Rotas e telas
@@ -60,8 +60,8 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 
 | # | Achado | Severidade | Evidência | Correção sugerida | Prioridade |
 |---|---|---|---|---|---|
-| S1 | Painel recebe telefone, nascimento, foto (base64 até 2 MB) e e-mail completo de **todas** as contas; o front só não exibe. Fere W04-1/W04-3 e a minimização (LGPD art. 6º, III) | Alta | `user/user.mapper.ts:4-16` usado em `user.controller.ts:38,64` | `AdminUserMapper` (id, nome, e-mail, role, pronome, status, suspendedAt, createdAt) nas rotas de admin; manter o mapper atual para o dono da conta | **P0 · P** |
-| S2 | ADMIN altera nome, **e-mail** e telefone de qualquer conta. Com "Esqueci a senha" no e-mail trocado, um admin comprometido toma a conta de um paciente | Alta | `user.controller.ts:67-77` (`req.user.role !== 'ADMIN'`) | `PATCH /users/:id` só para o próprio titular; o mobile já usa o próprio id (`OnboardingForm/index.tsx:87`) | **P0 · P** |
+| S1 ✅ | Painel recebe telefone, nascimento, foto (base64 até 2 MB) e e-mail completo de **todas** as contas; o front só não exibe. Fere W04-1/W04-3 e a minimização (LGPD art. 6º, III) | Alta | `user/user.mapper.ts:4-16` usado em `user.controller.ts:38,64` | `AdminUserMapper` (id, nome, e-mail, role, pronome, status, suspendedAt, createdAt) nas rotas de admin; manter o mapper atual para o dono da conta | **P0 · P** |
+| S2 ✅ | ADMIN altera nome, **e-mail** e telefone de qualquer conta. Com "Esqueci a senha" no e-mail trocado, um admin comprometido toma a conta de um paciente | Alta | `user.controller.ts:67-77` (`req.user.role !== 'ADMIN'`) | `PATCH /users/:id` só para o próprio titular; o mobile já usa o próprio id (`OnboardingForm/index.tsx:87`) | **P0 · P** |
 | S3 | API sem headers de segurança (sem `helmet`: `X-Content-Type-Options`, `Strict-Transport-Security` etc.) | Média | `bootstrap/configure-app.ts`; `helmet` ausente em `apps/backend/package.json` | `app.use(helmet())` em `configureApp` + e2e | P1 · P |
 | S4 | Painel sem forma de deploy definida: não há serviço web no `docker-compose.prod.yml` nem config de hosting com CSP, `X-Frame-Options`/`frame-ancestors` e fallback SPA | Média | `docker-compose.prod.yml`; `docs/release/06-deploy-checklist.md:56` | `Dockerfile` nginx servindo `dist/` com CSP (`default-src 'self'; connect-src <API>`), `frame-ancestors 'none'` e `try_files … /index.html` | P1 · M |
 | S5 | Papel e status vêm do JWT: conta excluída ou rebaixada segue com acesso até o token expirar (≤ 15 min) | Baixa | `auth/strategies/jwt.strategy.ts` (`validate`), `roles.guard.ts` | aceitável com TTL de 15 min; rever ao fazer W04-4 (suspensão já revoga refresh) | P2 · P |
@@ -82,13 +82,17 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 - [x] `apps/web/vite.config.ts` — o build de produção falha sem `VITE_API_URL`. Antes, o fallback de `src/services/http.ts` gerava em silêncio um painel apontando para `http://localhost:3000`. Verificado: sem a variável → erro claro; com `VITE_API_URL=https://api.exemplo.br` → URL no bundle; `lint` e `test` (55/55) seguem verdes.
 - [x] `apps/web/README.md` — linha do `build` avisa da exigência.
 
-Nada mais foi alterado: S1 e S2 mudam contrato/regra de autorização e ficam para você decidir.
+**Branch `fix/AdminUserPrivacy` (P0)**
+- [x] S1 — `apps/backend/src/user/admin-user.mapper.ts` (novo): `GET /users` e `GET /users/:id` de outra conta devolvem só id, nome, e-mail, perfil, pronome, status, suspendedAt e createdAt. O titular segue recebendo o próprio perfil completo. No web, tipo `ManagedUser` em `src/types/user.ts`.
+- [x] S2 — `apps/backend/src/user/user.controller.ts`: `PATCH /users/:id` só para o titular (o ADMIN recebe 403).
+- [x] Testes: `src/user/user.controller.spec.ts` (6 unitários, passando) e `test/admin-user-privacy.e2e-spec.ts` (5 e2e, **ainda não rodados**: o ambiente de análise não baixa os motores do Prisma — rodar `npm run test:e2e -w backend` localmente).
 
 ## 7. Plano de ataque
 
 **P0 — antes de apresentar o painel**
-- [ ] S1 · `AdminUserMapper` nas rotas de admin + limpar `AdminUser` no front (P) — `🐛 fix(user): minimize admin user payload`
-- [ ] S2 · `PATCH /users/:id` só para o titular + e2e (P) — `🐛 fix(user): block admin profile edits`
+- [x] S1 · `AdminUserMapper` nas rotas de admin + `ManagedUser` no front (P)
+- [x] S2 · `PATCH /users/:id` só para o titular (P)
+- [ ] Rodar `npm run test:e2e -w backend` localmente para confirmar `admin-user-privacy.e2e-spec.ts`
 
 **P1 — para dar o painel como concluído**
 - [ ] `tasks/admin-contas.md` — suspender/reativar, status, motivo, filtros no servidor, trilha (S6) (M). Responder antes as 2 perguntas bloqueadoras do plano.
