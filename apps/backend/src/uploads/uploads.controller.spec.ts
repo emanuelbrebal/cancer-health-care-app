@@ -57,6 +57,9 @@ describe('UploadsController (HTTP)', () => {
 
     expect(file.headers['content-type']).toBe('image/webp');
     expect((await sharp(file.body as Buffer).metadata()).width).toBe(960);
+    // helmet: nosniff e imagem liberada para o painel e o Expo Web (outra origem).
+    expect(file.headers['x-content-type-options']).toBe('nosniff');
+    expect(file.headers['cross-origin-resource-policy']).toBe('cross-origin');
   });
 
   it('acima de 5 MB → 413 com mensagem em pt-BR', async () => {

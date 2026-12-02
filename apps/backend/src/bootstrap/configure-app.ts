@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { AllExceptionsFilter } from 'common/filters/http-exception.filter';
 import * as express from 'express';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { join } from 'path';
 import { uploadRoot } from 'src/uploads/cover-storage';
 
@@ -20,6 +21,15 @@ export function configureApp(app: INestApplication, isProduction: boolean) {
     origin: corsOrigins?.length ? corsOrigins : !isProduction,
     credentials: true,
   });
+  // Headers de segurança (nosniff, HSTS, frame-ancestors etc.). CORP "cross-origin": o painel
+  // e o Expo Web carregam as capas de outra origem. CSP só em produção: o Swagger de dev usa
+  // script inline.
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: isProduction ? undefined : false,
+    }),
+  );
   app.use(cookieParser());
   // Capas enviadas pelo painel: nome por uuid, então o arquivo nunca muda (cache longo).
   // Arquivo inexistente segue para o roteador e vira 404 no formato da API.
