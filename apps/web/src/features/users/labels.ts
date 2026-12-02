@@ -1,4 +1,4 @@
-import type { Pronoun, UserRole } from '@/types/user'
+import type { Pronoun, UserRole, UserStatus } from '@/types/user'
 
 export const roleLabels: Record<UserRole, string> = {
   PATIENT: 'Paciente',
@@ -10,6 +10,17 @@ export const roleOptions = (Object.keys(roleLabels) as UserRole[]).map((value) =
   value,
   label: roleLabels[value],
 }))
+
+export const userStatusLabels: Record<UserStatus, string> = {
+  ACTIVE: 'Ativa',
+  INACTIVE: 'Suspensa',
+  DELETED: 'Excluída',
+}
+
+export const userStatusOptions = [
+  { value: 'ACTIVE', label: userStatusLabels.ACTIVE },
+  { value: 'INACTIVE', label: userStatusLabels.INACTIVE },
+]
 
 export const pronounLabels: Record<Pronoun, string> = {
   SR: 'Sr.',

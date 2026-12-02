@@ -30,5 +30,15 @@ export interface ManagedUser {
   pronoun: Pronoun | null
   status: UserStatus
   suspendedAt: string | null
+  /** Suspensa pelo painel: só um ADMIN reativa. */
+  suspendedByAdmin: boolean
+  suspensionReason: string | null
   createdAt: string
+}
+
+export interface PaginatedUsers {
+  items: ManagedUser[]
+  total: number
+  page: number
+  limit: number
 }
