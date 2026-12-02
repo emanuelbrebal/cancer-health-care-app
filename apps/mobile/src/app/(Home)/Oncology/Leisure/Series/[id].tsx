@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/src/constants/Colors';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 import leisureService, { Series } from '@/src/services/leisureService';
 
 export default function SeriesDetailScreen() {
@@ -34,7 +35,7 @@ export default function SeriesDetailScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <Image source={getMediaImage(series.imagePath)} style={styles.poster} resizeMode="cover" />
+      <MediaImage source={getMediaImage(series.imagePath)} style={styles.poster} resizeMode="cover" />
 
       <View style={styles.content}>
         <Text style={styles.title}>{series.title}</Text>

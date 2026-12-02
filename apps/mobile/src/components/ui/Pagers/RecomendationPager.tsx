@@ -1,9 +1,10 @@
 import { Colors } from '@/src/constants/Colors';
-import { StyleSheet, View, Text, TouchableOpacity, FlatList, Image } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, FlatList } from 'react-native';
 import PagerHeader from './PagerHeader';
 import { RecomendationType } from '@/src/constants/Mocks/mockDataOncologyRecomendations';
 import { router } from 'expo-router';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 
 const CARD_HEIGHT = 160;
 const CARD_WIDTH = 110;
@@ -42,7 +43,7 @@ export default function RecomendationPager({ headerTitle, seeAllRoute, recomenda
                             onPress={() => handlePressCard(item)}
                             activeOpacity={0.8}
                         >
-                            <Image source={imageSource} style={styles.image} resizeMode="cover" />
+                            <MediaImage source={imageSource} style={styles.image} resizeMode="cover" />
                             <View style={styles.titleOverlay}>
                                 <Text style={styles.titleText} numberOfLines={2}>{item.title}</Text>
                             </View>

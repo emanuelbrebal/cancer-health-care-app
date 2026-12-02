@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/src/constants/Colors';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 import leisureService, { LeisureActivity } from '@/src/services/leisureService';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -48,7 +49,7 @@ export default function ActivityDetailScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <Image source={getMediaImage(activity.imagePath)} style={styles.image} resizeMode="cover" />
+      <MediaImage source={getMediaImage(activity.imagePath)} style={styles.image} resizeMode="cover" />
 
       <View style={styles.content}>
         <Text style={styles.title}>{activity.name}</Text>

@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity, Image,
-  StyleSheet, ActivityIndicator, Alert,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/src/constants/Colors';
 import { globalStyles } from '@/src/styles/global';
 import leisureService, { Movie } from '@/src/services/leisureService';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 import SearchBar from '@/src/components/ui/SearchBar';
 
 export default function MoviesListScreen() {
@@ -70,7 +68,7 @@ export default function MoviesListScreen() {
         }
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => handlePress(item)} activeOpacity={0.8}>
-            <Image source={getMediaImage(item.imagePath)} style={styles.poster} resizeMode="cover" />
+            <MediaImage source={getMediaImage(item.imagePath)} style={styles.poster} resizeMode="cover" />
             <View style={styles.info}>
               <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
               {!!item.releaseYear && (

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/src/constants/Colors';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 import leisureService, { Movie } from '@/src/services/leisureService';
 
 export default function MovieDetailScreen() {
@@ -34,7 +35,7 @@ export default function MovieDetailScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <Image source={getMediaImage(movie.imagePath)} style={styles.poster} resizeMode="cover" />
+      <MediaImage source={getMediaImage(movie.imagePath)} style={styles.poster} resizeMode="cover" />
 
       <View style={styles.content}>
         <Text style={styles.title}>{movie.title}</Text>

@@ -1,4 +1,5 @@
 import { ImageSourcePropType } from 'react-native';
+import { resolveApiBaseUrl } from '@/src/services/resolveApiBaseUrl';
 
 const PLACEHOLDER = require('@assets/images/Placeholders/ImagePlaceholder.png');
 
@@ -45,8 +46,15 @@ const IMAGE_MAP: Record<string, ImageSourcePropType> = {
   'activities/meditacao-guiada.jpg': require('@assets/images/Placeholders/Mocks/meditacao-guiada.jpg'),
 };
 
+// Capas enviadas pelo painel ficam na API (uploads/covers/<uuid>.webp); as do seed seguem
+// empacotadas no app. Ver tasks/admin-capas.md.
+const UPLOADED_COVER = /^uploads\/covers\/[0-9a-f-]{36}\.webp$/;
+
+export const MEDIA_PLACEHOLDER: ImageSourcePropType = PLACEHOLDER;
+
 export function getMediaImage(imagePath?: string | null): ImageSourcePropType {
   const key = imagePath?.trim();
+  if (key && UPLOADED_COVER.test(key)) return { uri: `${resolveApiBaseUrl()}/${key}` };
   if (key && IMAGE_MAP[key]) return IMAGE_MAP[key];
   return PLACEHOLDER;
 }
