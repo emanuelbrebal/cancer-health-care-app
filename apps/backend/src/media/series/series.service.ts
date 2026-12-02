@@ -5,6 +5,7 @@ import { SeriesMapper } from '../mappers/series-mapper';
 import { CreateSeriesDto } from './dto/create-series.dto';
 import { UpdateSeriesDto } from './dto/update-series.dto';
 import { SeriesRepository } from './series.repository';
+import { CoverStorage } from 'src/uploads/cover-storage';
 
 const NOT_FOUND = 'Série não encontrada.';
 
@@ -13,6 +14,7 @@ export class SeriesService {
   constructor(
     private readonly seriesRepository: SeriesRepository,
     private readonly rules: MediaRulesService,
+    private readonly covers: CoverStorage,
   ) {}
 
   async create(dto: CreateSeriesDto) {
@@ -54,11 +56,16 @@ export class SeriesService {
         id,
       );
     }
-    return SeriesMapper.toDto(await this.seriesRepository.update(id, dto));
+    const updated = await this.seriesRepository.update(id, dto);
+    await this.covers.replaced(current.image_path, updated.image_path);
+    return SeriesMapper.toDto(updated);
   }
 
   async remove(id: string) {
     await this.findOne(id);
-    return this.seriesRepository.delete(id);
+    const current = await this.seriesRepository.findAnyStatus(id);
+    const deleted = await this.seriesRepository.delete(id);
+    await this.covers.replaced(current?.image_path, null);
+    return deleted;
   }
 }
