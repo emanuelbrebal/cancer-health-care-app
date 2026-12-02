@@ -19,6 +19,7 @@ CORS_ORIGINS=            # vazio = nenhuma origem web; preencher com a URL do pa
 JWT_ACCESS_TTL=15m
 REFRESH_TTL_DAYS=7
 CONSENT_TERM_VERSION=1.0
+CONSENT_TERM_EFFECTIVE_DATE=2026-11-16   # data em que a versão atual do termo entrou em vigor
 
 GROQ_API_KEY=<chave da Groq>
 
