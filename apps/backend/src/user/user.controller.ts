@@ -74,7 +74,9 @@ export class UsersController {
     @Body() updateUserDto: UpdateUserDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    if (req.user.userId !== id && req.user.role !== 'ADMIN') {
+    // PRD 04: o ADMIN não edita dados de terceiros. Trocar o e-mail de outra conta
+    // permitiria tomar essa conta pelo "Esqueci a senha".
+    if (req.user.userId !== id) {
       throw new ForbiddenException('Sem permissão para editar este usuário.');
     }
     const user = await this.usersService.update(id, updateUserDto);
