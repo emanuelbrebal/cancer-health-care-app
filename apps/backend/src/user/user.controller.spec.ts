@@ -24,7 +24,9 @@ describe('UsersController', () => {
   const PERSONAL_FIELDS = ['phone_number', 'birthday', 'profile_picture'];
 
   const service = {
-    findAll: jest.fn().mockResolvedValue([patient]),
+    listForAdmin: jest
+      .fn()
+      .mockResolvedValue({ items: [patient], total: 1, page: 1, limit: 20 }),
     findOne: jest.fn().mockResolvedValue(patient),
     update: jest.fn().mockResolvedValue(patient),
   };
@@ -36,8 +38,10 @@ describe('UsersController', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('GET /users devolve o recorte mínimo, com status', async () => {
-    const [dto] = await controller.findAll();
+    const page = await controller.findAll({ page: 1, limit: 20 });
+    const [dto] = page.items;
 
+    expect(page).toMatchObject({ total: 1, page: 1, limit: 20 });
     for (const field of PERSONAL_FIELDS) expect(dto).not.toHaveProperty(field);
     expect(dto).toMatchObject({
       id: 'patient-1',

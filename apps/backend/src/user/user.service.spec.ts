@@ -47,7 +47,12 @@ describe('UsersService — ciclo de vida da conta', () => {
 
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
-      data: { status: 'INACTIVE', suspendedAt: expect.any(Date) },
+      data: {
+        status: 'INACTIVE',
+        suspendedAt: expect.any(Date),
+        suspendedByAdmin: false,
+        suspensionReason: null,
+      },
     });
     expect(sessions.revokeAllForUser).toHaveBeenCalledWith('user-1');
     expect(prisma.user.delete).not.toHaveBeenCalled();
