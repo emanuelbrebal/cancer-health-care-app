@@ -20,7 +20,7 @@ import { PageHeader } from '@/layouts/PageHeader'
 import { paths } from '@/routes/paths'
 import { apiErrorMessage } from '@/services/errors'
 import { usersService } from '@/services/users'
-import type { ApiUser } from '@/types/user'
+import type { ManagedUser } from '@/types/user'
 
 const PAGE_SIZE = 20
 
@@ -29,7 +29,7 @@ export default function UsersListPage() {
   const location = useLocation()
   const flash = (location.state as { flash?: string } | null)?.flash ?? null
 
-  const [users, setUsers] = useState<ApiUser[] | null>(null)
+  const [users, setUsers] = useState<ManagedUser[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [role, setRole] = useState('')
@@ -60,7 +60,7 @@ export default function UsersListPage() {
   const current = Math.min(page, pages)
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
 
-  const columns: Column<ApiUser>[] = [
+  const columns: Column<ManagedUser>[] = [
     { key: 'name', header: 'Nome', render: (u) => u.name || '—' },
     { key: 'email', header: 'E-mail', render: (u) => maskEmail(u.email) },
     { key: 'role', header: 'Perfil', render: (u) => roleLabels[u.role] },

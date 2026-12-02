@@ -12,9 +12,9 @@ import { paths } from '@/routes/paths'
 import { apiErrorMessage, apiStatus } from '@/services/errors'
 import { usersService } from '@/services/users'
 import { useSession } from '@/store/session'
-import type { ApiUser } from '@/types/user'
+import type { ManagedUser } from '@/types/user'
 
-type LoadState = { kind: 'loading' } | { kind: 'ok'; user: ApiUser } | { kind: 'notFound' } | { kind: 'error'; message: string }
+type LoadState = { kind: 'loading' } | { kind: 'ok'; user: ManagedUser } | { kind: 'notFound' } | { kind: 'error'; message: string }
 
 export default function UserDetailPage() {
   const { id = '' } = useParams()
@@ -133,7 +133,7 @@ export default function UserDetailPage() {
   )
 }
 
-function DeleteUserModal({ open, user, onClose }: { open: boolean; user: ApiUser; onClose: () => void }) {
+function DeleteUserModal({ open, user, onClose }: { open: boolean; user: ManagedUser; onClose: () => void }) {
   const navigate = useNavigate()
   const [step, setStep] = useState<1 | 2>(1)
   const [typed, setTyped] = useState('')
