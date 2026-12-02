@@ -668,14 +668,43 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/users?limit=100",
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "users?limit=100"
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ACTIVE | INACTIVE"
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "disabled": true,
+                  "description": "PATIENT | CAREGIVER | ADMIN"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Nome (trecho) ou e-mail exato"
+                }
               ]
-            }
+            },
+            "description": "Somente ADMIN. Paginado: { items, total, page, limit } (limit até 100). Sem telefone, nascimento nem foto."
           }
         },
         {
@@ -778,11 +807,70 @@
           }
         },
         {
+          "name": "Suspender usuário (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Somente ADMIN. Motivo obrigatório. Encerra as sessões; o titular não reativa sozinho (login → 403 ACCOUNT_SUSPENDED_BY_ADMIN). A própria conta → 403 SELF_SUSPEND_FORBIDDEN; última conta ADMIN ativa → 409 LAST_ADMIN; já suspensa → 409 ALREADY_SUSPENDED.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/suspend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "suspend"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Uso indevido do canal de denúncias\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reativar usuário (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Somente ADMIN. Conta ativa → 409 NOT_SUSPENDED.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/reactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "reactivate"
+              ]
+            }
+          }
+        },
+        {
           "name": "Excluir usuário (ADMIN)",
           "request": {
             "method": "DELETE",
-            "header": [],
-            "description": "Somente ADMIN. A própria conta → 403 SELF_DELETE_FORBIDDEN; a última conta ADMIN ativa → 409 LAST_ADMIN.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Somente ADMIN. Motivo obrigatório (5 a 500 caracteres), gravado na trilha admin_action_logs. A própria conta → 403 SELF_DELETE_FORBIDDEN; a última conta ADMIN ativa → 409 LAST_ADMIN.",
             "url": {
               "raw": "{{baseUrl}}/users/:id",
               "host": [
@@ -792,6 +880,15 @@
                 "users",
                 ":id"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Pedido do titular por e-mail\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
