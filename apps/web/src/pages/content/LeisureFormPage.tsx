@@ -1,5 +1,5 @@
 // Figma: adc conteudo (40:1063) — cadastro; editar (385:1726) — edição. PRD 03 (W03-3/4/5/6).
-// D9: sem upload (image_path em texto, R3).
+// Capa por upload (tasks/admin-capas.md): o campo guarda o `path` devolvido pela API.
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { Formik, type FormikHelpers } from 'formik'
@@ -17,6 +17,7 @@ import {
 import { diffChanged, hasChanges, toTextOrNull, withoutEmpty } from '@/features/content/diff'
 import { frequencyLabels, leisureTypeLabels, toOptions } from '@/features/content/labels'
 import { returnTo } from '@/features/content/listQuery'
+import { CoverField } from '@/features/content/CoverField'
 import { SYNOPSIS_MAX, leisureSchema } from '@/features/content/schemas'
 import type { Frequency, LeisureItem, LeisurePayload, LeisureType } from '@/features/content/types'
 import { useLoad } from '@/features/content/useLoad'
@@ -66,6 +67,7 @@ export default function LeisureFormPage() {
   const editing = !!id
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
 
   const { data, loading, error: loadError } = useLoad(id ?? 'new', async () => {
     const [item, all] = await Promise.all([id ? leisureService.adminGet(id) : Promise.resolve(null), leisureService.list()])
@@ -134,7 +136,7 @@ export default function LeisureFormPage() {
             validationSchema={leisureSchema}
             onSubmit={submit}
           >
-            {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
+            {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting, setFieldValue }) => (
               <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
                 <FocusFirstError />
                 <Alert tone="info">
@@ -177,14 +179,11 @@ export default function LeisureFormPage() {
                   />
                 </div>
 
-                <TextField
-                  label="Imagem (caminho ou URL)"
-                  name="image_path"
-                  hint="Opcional. Sem imagem, o app mostra a ilustração padrão; registre a fonte/licença da imagem."
+                <CoverField
+                  kind="leisure"
                   value={values.image_path}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  error={touched.image_path ? errors.image_path : undefined}
+                  onChange={(path) => void setFieldValue('image_path', path)}
+                  onBusyChange={setUploading}
                 />
 
                 <TextAreaField
@@ -206,7 +205,7 @@ export default function LeisureFormPage() {
                   <Button variant="danger-outline" onClick={() => backToList()} className="min-w-[170px]">
                     Cancelar
                   </Button>
-                  <Button type="submit" loading={isSubmitting} className="min-w-[170px]">
+                  <Button type="submit" loading={isSubmitting} disabled={uploading} className="min-w-[170px]">
                     Salvar
                   </Button>
                 </div>
