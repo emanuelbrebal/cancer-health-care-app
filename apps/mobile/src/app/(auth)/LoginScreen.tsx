@@ -42,6 +42,8 @@ export default function LoginScreen() {
       const status = err.response?.status;
       if (status === 401) setErrors({ password: 'E-mail ou senha incorretos.' });
       else if (status === 404) setErrors({ email: 'Usuário não encontrado.' });
+      // Conta suspensa (pelo titular sem confirmar a reativação, ou pelo painel): mensagem do servidor.
+      else if (status === 403) setErrors({ email: err.response?.data?.message ?? 'Esta conta está com o acesso suspenso.' });
       else if (!err.response) setErrors({ email: 'Sem conexão. Tente novamente.' });
       else setErrors({ email: 'Erro ao fazer login. Tente novamente.' });
     } finally {
