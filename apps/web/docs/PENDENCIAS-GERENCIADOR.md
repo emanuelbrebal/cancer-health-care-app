@@ -11,12 +11,12 @@
 - **Sessão:** `POST /auth/web/{login,refresh,logout}` com refresh em cookie `HttpOnly; Secure; SameSite=Strict; Path=/auth/web`,
   header anti-CSRF `X-Requested-With: oncomente-admin`, refresh single-flight (`src/services/http.ts`).
 - **Qualidade hoje:** `lint` limpo, `test` 55/55 (Vitest), `build` ok (bundle único de 502 kB).
-- **Conclusão estimada:** ~70% do escopo dos PRDs (01, 02 e 03 completos; 04 parcial; 05 e capas não iniciados).
+- **Conclusão estimada:** ~85% do escopo dos PRDs (01 a 04 completos; 05 e capas não iniciados). Atualizado em 02/12/2026.
 
 **Os maiores bloqueios**
 1. ~~API entrega ao painel telefone, nascimento e foto~~ — resolvido em `fix/AdminUserPrivacy` (S1).
 2. ~~ADMIN edita e-mail/dados de qualquer conta~~ — resolvido em `fix/AdminUserPrivacy` (S2).
-3. Suspender/reativar conta, motivo da exclusão e PRD 05 (consentimentos) ainda não existem no backend.
+3. ~~Suspender/reativar, motivo da exclusão, filtros e trilha~~ — feitos em `feat/AdminContas`. Falta o PRD 05 (consentimentos) e as capas.
 
 ## 2. Casos de uso
 
@@ -32,19 +32,19 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 | Gêneros por tipo: CRUD + reativar | ✅ | `GenresPage.tsx`; `media/genres/genres.controller.ts` | — |
 | Lazer: listar, criar, editar, inativar, reativar | ✅ | `LeisureFormPage.tsx`; `leisures/admin-leisures.controller.ts` | — |
 | Capa da mídia/lazer por upload | ❌ | campo texto `image_path` em `MediaEditPage.tsx:368`; plano `tasks/admin-capas.md` | endpoint de upload + `sharp`, campo de arquivo, app híbrido |
-| Usuários: lista com e-mail mascarado | 🟡 | `UsersListPage.tsx:50-61` (filtro/paginação no cliente, `limit` 500) | busca/filtros por status e paginação no servidor (W04-2, R4) |
-| Usuários: detalhe somente leitura | 🟡 | `UserDetailPage.tsx:95-104` | status, data de suspensão, "mostrar e-mail" (W04-3) |
-| Suspender / reativar conta | ⚠️ | botão "Em breve" em `UserDetailPage.tsx:112-116`; sem rota no backend | `POST /admin/users/:id/{suspend,reactivate}` + tela (W04-4/5) |
-| Excluir conta (2 etapas, digitar e-mail) | 🟡 | `UserDetailPage.tsx`; `user.controller.ts:80-86`, `user.service.ts:75` | motivo obrigatório (W04-6, P11) |
-| Trilha das ações do admin (suspender, reativar, excluir) | ❌ | sem registro em `user.service.ts:75-90` | registro pseudonimizado (W04 crit. 6) |
+| Usuários: lista com e-mail mascarado, status, filtros e paginação no servidor | ✅ | `UsersListPage.tsx`, `features/users/listQuery.ts`; `UsersService.listForAdmin` | — |
+| Usuários: detalhe com status, data e origem da suspensão e motivo | ✅ | `UserDetailPage.tsx` | — |
+| Suspender / reativar conta | ✅ | `admin-users.controller.ts`; modais em `UserDetailPage.tsx`; login → `403 ACCOUNT_SUSPENDED_BY_ADMIN` | — |
+| Excluir conta (motivo + 2 etapas, digitar e-mail) | ✅ | `UserDetailPage.tsx`; `AdminAccountActionDto` | — |
+| Trilha das ações do admin (suspender, reativar, excluir) | ✅ | tabela `admin_action_logs` (migration `20261202000000`) | tela de consulta da trilha: fora do PRD |
 | Privacidade: agregados de consentimento, exclusões | ❌ | sem `/admin/consents/*`; plano `tasks/admin-privacidade.md` | PRD 05 inteiro |
 | KPIs, auditoria geral, mascote, mensagens diárias, meses de conscientização, logs de emergência | ❌ | listados em `tasks/tcc-final/03-web-admin.md`; **fora** do escopo dos PRDs (`docs/prd-web-admin/README.md`) | **a confirmar comigo** se entram no TCC |
 
 ## 3. Integração frontend ↔ backend
 
 - [x] Todas as chamadas de `src/services/{auth,content,users}.ts` têm rota correspondente no backend (conferido contra os controllers).
-- [ ] **P1 · M** — `GET /users` sem `status`, `search`, `page`: o painel baixa até 500 contas e filtra no cliente (`user.controller.ts:34-39`).
-- [ ] **P1 · P** — `DELETE /users/:id` não aceita `reason`, embora `UsersService.remove(id, reason?)` exista (`user.controller.ts:82`).
+- [x] **P1 · M** — `GET /users` com `status`, `role`, `search`, `page`, `limit` (≤ 100), resposta `{ items, total, page, limit }`.
+- [x] **P1 · P** — `DELETE /users/:id` exige `{ reason }` (5–500).
 - [x] **P1 · P** — Lista e detalhe de usuários usam o tipo `ManagedUser` (sem telefone, nascimento e foto; com `status` e `suspendedAt`) — feito com o S1.
 - Endpoints do backend sem tela no painel: `consents/*`, `daily-logs/*`, `personal/treatments/*`, `ai-support/*` — **correto**, são do app (o PRD proíbe dados de saúde no painel).
 
@@ -65,7 +65,7 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 | S3 | API sem headers de segurança (sem `helmet`: `X-Content-Type-Options`, `Strict-Transport-Security` etc.) | Média | `bootstrap/configure-app.ts`; `helmet` ausente em `apps/backend/package.json` | `app.use(helmet())` em `configureApp` + e2e | P1 · P |
 | S4 | Painel sem forma de deploy definida: não há serviço web no `docker-compose.prod.yml` nem config de hosting com CSP, `X-Frame-Options`/`frame-ancestors` e fallback SPA | Média | `docker-compose.prod.yml`; `docs/release/06-deploy-checklist.md:56` | `Dockerfile` nginx servindo `dist/` com CSP (`default-src 'self'; connect-src <API>`), `frame-ancestors 'none'` e `try_files … /index.html` | P1 · M |
 | S5 | Papel e status vêm do JWT: conta excluída ou rebaixada segue com acesso até o token expirar (≤ 15 min) | Baixa | `auth/strategies/jwt.strategy.ts` (`validate`), `roles.guard.ts` | aceitável com TTL de 15 min; rever ao fazer W04-4 (suspensão já revoga refresh) | P2 · P |
-| S6 | Exclusão/suspensão pelo admin sem trilha de quem fez e por quê | Média | `user.service.ts:75-90` | registro pseudonimizado (autor, alvo por `PSEUDONYM_KEY`, motivo, data) — `tasks/admin-contas.md` pergunta 2 | P1 · M |
+| S6 ✅ | Exclusão/suspensão pelo admin sem trilha de quem fez e por quê | Média | `user.service.ts:75-90` | registro pseudonimizado (autor, alvo por `PSEUDONYM_KEY`, motivo, data) — `tasks/admin-contas.md` pergunta 2 | P1 · M |
 | S7 | `npm audit`: `cross-spawn` (crítica) e `js-yaml` (alta) | Baixa | via `eslint` (dev), não vão para o bundle | `npm audit fix` na raiz | P2 · P |
 
 **O que já está bem resolvido (mantido como evidência para a banca)**
@@ -95,9 +95,10 @@ Legenda: ✅ pronto · 🟡 parcial · ❌ não existe · ⚠️ existe mas não
 - [ ] Rodar `npm run test:e2e -w backend` localmente para confirmar `admin-user-privacy.e2e-spec.ts`
 
 **P1 — para dar o painel como concluído**
-- [ ] `tasks/admin-contas.md` — suspender/reativar, status, motivo, filtros no servidor, trilha (S6) (M). Responder antes as 2 perguntas bloqueadoras do plano.
+- [x] `tasks/admin-contas.md` — suspender/reativar, status, motivo, filtros no servidor, trilha (S6). Branch `feat/AdminContas`.
+- [ ] Rodar localmente `npm run test:e2e -w backend` (novos: `admin-user-privacy`, `admin-account-actions`; alterado: `admin-user-removal`) e aplicar a migration `20261202000000_admin_account_actions`.
 - [ ] `tasks/admin-capas.md` — capas por upload (M).
-- [ ] `tasks/admin-privacidade.md` — PRD 05 (M). Responder as 2 perguntas bloqueadoras.
+- [ ] `tasks/admin-privacidade.md` — PRD 05 (M). Perguntas respondidas em 02/12/2026: supressão "< 5" só nos agregados; vigência em `CONSENT_TERM_EFFECTIVE_DATE`.
 - [ ] S3 `helmet` na API (P) e S4 deploy do painel com headers (M).
 - [ ] Documentação desatualizada: `docs/requisitos-implementados.md:81-87` diz "painel web ainda não entregue / RF-W03 Especificado"; `docs/prd-web-admin/README.md:3` e `tasks/tcc-final/03-web-admin.md:3` ainda descrevem o template do Vite (P).
 - [ ] Manual de uso do painel: `docs/manual-de-uso.md` só cobre o app; plano `tasks/manual-de-uso.md` (M).

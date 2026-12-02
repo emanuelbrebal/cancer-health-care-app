@@ -33,8 +33,8 @@
 5. Reativação pelo próprio titular no login (`reactivate: true`) continua funcionando como hoje.
 
 **Perguntas bloqueadoras**
-1. Hoje a conta suspensa pelo **titular** (`POST /users/me/suspend`) pode se reativar no login com `reactivate: true`. Conta suspensa pelo **admin** deve poder se reativar sozinha? Proposta: **não** → precisa distinguir a origem (`suspendedBy`/`suspensionReason`, migration).
-2. O registro de ações do admin reusa `UserDeletionLog`/auditoria existente ou ganha tabela própria (`AdminActionLog`)?
+1. Hoje a conta suspensa pelo **titular** (`POST /users/me/suspend`) pode se reativar no login com `reactivate: true`. Conta suspensa pelo **admin** deve poder se reativar sozinha? **Decidido (02/12/2026): não.** Colunas `suspendedByAdmin` e `suspensionReason`; login responde `403 ACCOUNT_SUSPENDED_BY_ADMIN`.
+2. O registro de ações do admin reusa `UserDeletionLog`/auditoria existente ou ganha tabela própria (`AdminActionLog`)? **Decidido (02/12/2026): tabela própria `admin_action_logs`** (autor, ação, alvo pseudonimizado com o mesmo HMAC de `UserDeletionLog`, motivo, data).
 
 **Premissas:** `User.status` e `suspendedAt` já existem (`schema.prisma:56-57`); `UsersService.suspend` existe para o titular (`user.service.ts:46-50`); `remove(id, reason?)` já aceita motivo (`user.service.ts:73`).
 
@@ -63,20 +63,20 @@
 
 ## FASE 4 — Checklist de execução
 
-1. [ ] Responder bloqueadoras; ler auditoria existente.
-2. [ ] Migration + DTO admin + filtros do `GET /users`. → `✨ feat(user): add admin user listing` + e2e
-3. [ ] Suspender/reativar pelo admin (+ bloqueio no login conforme pergunta 1). → `✨ feat(user): add admin suspend and reactivate` + e2e
-4. [ ] Motivo obrigatório na exclusão + registro de ações. → `✨ feat(user): require reason on admin removal` + e2e
-5. [ ] Web: status, filtros e paginação no servidor. → `✨ feat(web): show account status`
-6. [ ] Web: suspender/reativar e motivo na exclusão. → `✨ feat(web): add account suspension`
-7. [ ] Testes web + Postman + histórico. → `🧪 test(web): …`, `📚 docs(tasks): …`
+1. [x] Responder bloqueadoras; ler auditoria existente.
+2. [x] Migration + DTO admin + filtros do `GET /users`. → `✨ feat(user): add admin user listing` + e2e
+3. [x] Suspender/reativar pelo admin (+ bloqueio no login conforme pergunta 1). → `✨ feat(user): add admin suspend and reactivate` + e2e
+4. [x] Motivo obrigatório na exclusão + registro de ações. → `✨ feat(user): require reason on admin removal` + e2e
+5. [x] Web: status, filtros e paginação no servidor. → `✨ feat(web): show account status`
+6. [x] Web: suspender/reativar e motivo na exclusão. → `✨ feat(web): add account suspension`
+7. [x] Testes web + Postman + histórico (e2e escrito; rodar localmente). → `🧪 test(web): …`, `📚 docs(tasks): …`
 
 ---
 
 ## FASE 5 — Verificação
 
-- [ ] Perguntas bloqueadoras respondidas
+- [x] Perguntas bloqueadoras respondidas
 - [x] Fluxo do titular preservado (crit. 5)
 - [x] Checklist ≤ 10 itens
 
-**Gate = Rascunho**
+**Gate = Implementado em `feat/AdminContas`** — e2e `admin-account-actions` e `admin-user-removal` ainda não rodados (ver PENDENCIAS-GERENCIADOR.md)

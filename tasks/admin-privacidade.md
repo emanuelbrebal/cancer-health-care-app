@@ -30,8 +30,8 @@
 4. e2e com contagens conhecidas batendo com o banco, incluindo o caso "< 5".
 
 **Perguntas bloqueadoras**
-1. A supressão "< 5" vale também na tela de uma conta específica (histórico individual)? Proposta: não (já é uma conta identificada pelo admin); só nos agregados.
-2. A data de vigência do termo vem de onde? Hoje há `CONSENT_TERM_VERSION` no `.env`; precisa de uma data configurável também?
+1. A supressão "< 5" vale também na tela de uma conta específica (histórico individual)? **Decidido (02/12/2026): não**, só nos agregados (a conta já é identificada pelo admin).
+2. A data de vigência do termo vem de onde? Hoje há `CONSENT_TERM_VERSION` no `.env`; precisa de uma data configurável também? **Decidido (02/12/2026): nova variável `CONSENT_TERM_EFFECTIVE_DATE` no `.env`**, ao lado da versão.
 
 **Premissas:** módulo `consent/` com histórico por finalidade e versão já existe (CLAUDE.md, `ConsentGuard`); `UserDeletionLog` guarda o registro pseudonimizado (`schema.prisma:107`).
 
