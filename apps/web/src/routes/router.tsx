@@ -10,6 +10,7 @@ import LoginPage from '@/pages/auth/LoginPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import HomePage from '@/pages/home/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import PrivacyPage from '@/pages/privacy/PrivacyPage'
 import UserDetailPage from '@/pages/users/UserDetailPage'
 import UsersListPage from '@/pages/users/UsersListPage'
 import { paths } from './paths'
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
       { path: 'conteudo/:tab/:id/editar', element: <MediaEditPage /> },
       { path: 'usuarios', element: <UsersListPage /> },
       { path: 'usuarios/:id', element: <UserDetailPage /> },
+      { path: 'privacidade', element: <PrivacyPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

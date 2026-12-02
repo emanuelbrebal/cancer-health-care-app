@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ArrowRight, BookOpen, KeyRound, Users, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, KeyRound, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { Card, Panel } from '@/components/ui'
 import { navItems } from '@/layouts/nav'
 import { PageHeader } from '@/layouts/PageHeader'
@@ -22,8 +22,14 @@ const shortcuts: Shortcut[] = [
   {
     to: paths.users,
     title: 'Usuários',
-    text: 'Localizar contas e excluir a pedido do titular.',
+    text: 'Localizar, suspender, reativar e excluir contas.',
     icon: Users,
+  },
+  {
+    to: paths.privacy,
+    title: 'Privacidade',
+    text: 'Consentimentos por finalidade e registro de exclusões.',
+    icon: ShieldCheck,
   },
   {
     to: paths.account,
