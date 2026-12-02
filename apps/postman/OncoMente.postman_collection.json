@@ -2112,6 +2112,79 @@
           }
         }
       ]
+    },
+    {
+      "name": "Painel: privacidade (ADMIN)",
+      "description": "Somente ADMIN e somente leitura. Grupos de 1 a 4 pessoas aparecem como \"< 5\"; o complemento oculto vem como null.",
+      "item": [
+        {
+          "name": "Resumo de consentimentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Por finalidade (concedido na versão vigente, não concedido, %, aceites em versão antiga) e por versão. population = contas PATIENT e CAREGIVER.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/consents/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "consents",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consentimentos de uma conta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Estado atual e histórico, sem supressão. 404 se a conta não existe.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/consents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "consents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registro de exclusões",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Paginado. Só userRef (HMAC), perfil, motivo e data.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/deletions?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "deletions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
