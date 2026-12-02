@@ -35,6 +35,9 @@ services:
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
       REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:-7}
       CONSENT_TERM_VERSION: ${CONSENT_TERM_VERSION:-1.0}
+      CONSENT_TERM_EFFECTIVE_DATE: ${CONSENT_TERM_EFFECTIVE_DATE:-}
+      # Capas enviadas pelo painel: volume persistente (sem ele, somem a cada deploy).
+      UPLOAD_DIR: /app/uploads
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -42,9 +45,29 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       database:
         condition: service_healthy
 
+  # Painel administrativo (nginx). Sobe com: docker compose --profile painel up -d
+  # VITE_API_URL = URL pública da API (HTTPS), no mesmo site do painel (ver checklist de deploy).
+  web:
+    profiles: [painel]
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        # Vazio = o build do painel falha com mensagem clara (vite.config.ts).
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: oncomente-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
+  uploads_data:
