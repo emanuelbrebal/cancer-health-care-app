@@ -13,6 +13,9 @@ import { PageHeader } from '@/layouts/PageHeader'
 import { paths } from '@/routes/paths'
 import { apiErrorMessage, apiStatus } from '@/services/errors'
 import { usersService } from '@/services/users'
+import { privacyService } from '@/services/privacy'
+import { useLoad } from '@/features/content/useLoad'
+import { formatDateTime, purposeLabels, purposeOrder } from '@/features/privacy/labels'
 import { useSession } from '@/store/session'
 import type { ManagedUser } from '@/types/user'
 
@@ -146,6 +149,8 @@ export default function UserDetailPage() {
           </dl>
         </section>
 
+        <ConsentsSection userId={user.id} />
+
         <p className="text-support text-ink-muted">
           O administrador não altera dados nem senha de terceiros. Para trocar a senha, oriente o uso de “Esqueci minha
           senha” no app.
@@ -193,6 +198,62 @@ export default function UserDetailPage() {
         </>
       )}
     </>
+  )
+}
+
+// PRD 05 W05-3: estado atual e histórico, somente leitura (W05-4).
+function ConsentsSection({ userId }: { userId: string }) {
+  const { data, error, loading } = useLoad(`consents:${userId}`, () => privacyService.userConsents(userId))
+  const byPurpose = new Map(data?.current.map((c) => [c.purpose, c]))
+
+  return (
+    <section aria-labelledby="consents-title" className="flex flex-col gap-4">
+      <div>
+        <h2 id="consents-title" className="text-title-3 font-medium text-ink-strong">
+          Consentimentos
+        </h2>
+        <p className="text-note text-ink-muted">
+          Somente leitura: só o titular concede ou revoga, pelo app. Sem registro, vale negado.
+        </p>
+      </div>
+      {loading && !data && <PageLoader label="Carregando consentimentos…" />}
+      {error ? <Alert tone="error">{apiErrorMessage(error, 'Não foi possível carregar os consentimentos.')}</Alert> : null}
+      {data && (
+        <>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {purposeOrder.map((purpose) => {
+              const state = byPurpose.get(purpose)
+              return (
+                <li key={purpose} className="rounded-card border border-line-soft px-4 py-3">
+                  <p className="text-support font-semibold text-ink-strong">{purposeLabels[purpose].title}</p>
+                  <p className={state?.granted ? 'text-support text-success' : 'text-support text-ink-muted'}>
+                    {state?.granted ? 'Concedido' : 'Não concedido'}
+                  </p>
+                  <p className="text-note text-ink-muted">
+                    {state?.updatedAt ? `Última mudança: ${formatDateTime(state.updatedAt)}` : 'Nunca respondeu'}
+                  </p>
+                </li>
+              )
+            })}
+          </ul>
+          {data.history.length > 0 && (
+            <details className="rounded-card border border-line-soft px-4 py-3">
+              <summary className="cursor-pointer text-support font-medium text-primary">
+                Histórico de mudanças ({data.history.length})
+              </summary>
+              <ol className="mt-3 flex flex-col gap-1 text-note text-ink">
+                {data.history.map((h, i) => (
+                  <li key={`${h.createdAt}-${h.purpose}-${i}`}>
+                    {formatDateTime(h.createdAt)} · {purposeLabels[h.purpose].title} ·{' '}
+                    {h.granted ? 'concedido' : 'negado'} · termo {h.termVersion}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </>
+      )}
+    </section>
   )
 }
 
