@@ -2,6 +2,8 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { AllExceptionsFilter } from 'common/filters/http-exception.filter';
 import * as express from 'express';
 import cookieParser from 'cookie-parser';
+import { join } from 'path';
+import { uploadRoot } from 'src/uploads/cover-storage';
 
 /**
  * Configuração global da aplicação, compartilhada pelo bootstrap (main.ts) e pelos testes e2e,
@@ -19,6 +21,17 @@ export function configureApp(app: INestApplication, isProduction: boolean) {
     credentials: true,
   });
   app.use(cookieParser());
+  // Capas enviadas pelo painel: nome por uuid, então o arquivo nunca muda (cache longo).
+  // Arquivo inexistente segue para o roteador e vira 404 no formato da API.
+  app.use(
+    '/uploads/covers',
+    express.static(join(uploadRoot(), 'covers'), {
+      immutable: true,
+      maxAge: '365d',
+      index: false,
+      dotfiles: 'deny',
+    }),
+  );
   app.use(express.json({ limit: '5mb' }));
   app.use(express.urlencoded({ limit: '5mb', extended: true }));
   // whitelist descarta campos fora do DTO: impede alterar role, password ou userId pelo corpo.
