@@ -15,8 +15,11 @@ import {
 } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { AdminUsersQueryDto } from './dto/admin-users-query.dto';
+import { AdminAccountActionDto } from './dto/admin-account-action.dto';
 import { Throttle } from '@nestjs/throttler';
 import { UserMapper } from './user.mapper';
+import { AdminUserMapper } from './admin-user.mapper';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { UsersService } from './user.service';
 import { UserRole } from '@prisma/client';
@@ -32,10 +35,9 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @Get()
-  async findAll(@Query('limit') limit?: string) {
-    const take = limit ? Math.min(parseInt(limit, 10) || 100, 500) : 100;
-    const users = await this.usersService.findAll(take);
-    return users.map((u) => UserMapper.toDto(u));
+  async findAll(@Query() query: AdminUsersQueryDto) {
+    const page = await this.usersService.listForAdmin(query);
+    return { ...page, items: page.items.map((u) => AdminUserMapper.toDto(u)) };
   }
 
   @Post('me/suspend')
@@ -61,7 +63,10 @@ export class UsersController {
       throw new ForbiddenException('Sem permissão para ver este usuário.');
     }
     const user = await this.usersService.findOne(id);
-    return UserMapper.toDto(user);
+    // O titular vê o próprio perfil completo; o ADMIN vendo outra conta recebe o recorte mínimo.
+    return req.user.userId === id
+      ? UserMapper.toDto(user)
+      : AdminUserMapper.toDto(user);
   }
 
   @Patch(':id')
@@ -70,7 +75,9 @@ export class UsersController {
     @Body() updateUserDto: UpdateUserDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    if (req.user.userId !== id && req.user.role !== 'ADMIN') {
+    // PRD 04: o ADMIN não edita dados de terceiros. Trocar o e-mail de outra conta
+    // permitiria tomar essa conta pelo "Esqueci a senha".
+    if (req.user.userId !== id) {
       throw new ForbiddenException('Sem permissão para editar este usuário.');
     }
     const user = await this.usersService.update(id, updateUserDto);
@@ -80,8 +87,12 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @Delete(':id')
-  async remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-    await this.usersService.removeByAdmin(id, req.user.userId);
+  async remove(
+    @Param('id') id: string,
+    @Body() dto: AdminAccountActionDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.usersService.removeByAdmin(id, req.user.userId, dto.reason);
     return { message: 'Usuário removido com sucesso' };
   }
 }

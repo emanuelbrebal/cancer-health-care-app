@@ -18,6 +18,8 @@ import {
 } from '@/components/ui'
 import { cleanList, diffChanged, hasChanges, toIntOrNull, toTextOrNull, withoutEmpty } from '@/features/content/diff'
 import { genreTypeLabels, kindToGenreType, tabSingular, tabToKind } from '@/features/content/labels'
+import { CoverField } from '@/features/content/CoverField'
+import type { CoverKind } from '@/features/content/cover'
 import { returnTo } from '@/features/content/listQuery'
 import { SYNOPSIS_MAX, mediaSchema } from '@/features/content/schemas'
 import type { AdminMediaItem, MediaKind, MediaPayload } from '@/features/content/types'
@@ -99,6 +101,8 @@ function toValues(item: AdminMediaItem): Values {
 }
 
 // Só os campos do tipo; vazios viram null (limpar no banco) e números passam a inteiro.
+const coverKind: Record<MediaKind, CoverKind> = { books: 'book', movies: 'movie', series: 'series' }
+
 function toPayload(kind: MediaKind, v: Values): MediaPayload {
   const common: MediaPayload = {
     title: v.title.trim(),
@@ -144,6 +148,7 @@ export default function MediaEditPage() {
 
 function MediaForm({ tab, id }: { tab: MediaTab; id?: string }) {
   const kind = tabToKind[tab]
+  const [uploading, setUploading] = useState(false)
   const genreType = kindToGenreType[kind]
   const editing = !!id
   const navigate = useNavigate()
@@ -362,10 +367,11 @@ function MediaForm({ tab, id }: { tab: MediaTab; id?: string }) {
                     </Button>
                   </fieldset>
 
-                  <TextField
-                    label="Imagem de capa (caminho ou URL)"
-                    hint="Conteúdo novo pode aparecer sem capa no app nesta versão; registre a fonte/licença da imagem."
-                    {...field('image_path')}
+                  <CoverField
+                    kind={coverKind[kind]}
+                    value={values.image_path}
+                    onChange={(path) => void setFieldValue('image_path', path)}
+                    onBusyChange={setUploading}
                   />
 
                   <LiveRegion message={error} />
@@ -375,7 +381,12 @@ function MediaForm({ tab, id }: { tab: MediaTab; id?: string }) {
                     <Button variant="danger-outline" onClick={() => backToList()} className="min-w-[170px]">
                       Cancelar
                     </Button>
-                    <Button type="submit" loading={isSubmitting} disabled={noGenre} className="min-w-[170px]">
+                    <Button
+                      type="submit"
+                      loading={isSubmitting}
+                      disabled={noGenre || uploading}
+                      className="min-w-[170px]"
+                    >
                       Salvar
                     </Button>
                   </div>

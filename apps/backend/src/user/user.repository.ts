@@ -10,10 +10,6 @@ export class UsersRepository {
     return this.prisma.user.create({ data });
   }
 
-  async findAll(take = 100) {
-    return this.prisma.user.findMany({ take, orderBy: { createdAt: 'desc' } });
-  }
-
   async findById(id: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { id } });
   }

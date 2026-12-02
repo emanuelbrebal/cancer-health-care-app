@@ -79,13 +79,13 @@
 
 ## FASE 4 — Checklist de execução
 
-1. [ ] Ler bootstrap, DTOs de `image_path` e `getMediaImage`; instalar `multer`/`sharp`.
-2. [ ] Backend: `CoverStorage` + estáticos `/uploads`. → `✨ feat(media): add cover storage`
-3. [ ] Backend: `POST /admin/uploads/cover` com padronização, limites e erros. → `✨ feat(media): add cover upload` + e2e
-4. [ ] Backend: apagar capa anterior ao trocar. → `✨ feat(media): replace previous cover` + e2e
-5. [ ] Web: campo de capa com validação e prévia. → `✨ feat(web): add cover upload field`
-6. [ ] Mobile: `getMediaImage` híbrido com fallback. → `✨ feat(oncology): load uploaded cover images`
-7. [ ] Deploy checklist (`UPLOAD_DIR`, volume) + Postman + histórico. → `📚 docs(release): …`, `📚 docs(tasks): …`
+1. [x] Ler bootstrap, DTOs de `image_path` e `getMediaImage`; instalar `multer`/`sharp`.
+2. [x] Backend: `CoverStorage` + estáticos `/uploads`. → `✨ feat(media): add cover storage`
+3. [x] Backend: `POST /admin/uploads/cover` com padronização, limites e erros. → `✨ feat(media): add cover upload` + e2e
+4. [x] Backend: apagar capa anterior ao trocar. → `✨ feat(media): replace previous cover` + e2e
+5. [x] Web: campo de capa com validação e prévia. → `✨ feat(web): add cover upload field`
+6. [x] Mobile: `getMediaImage` híbrido com fallback. → `✨ feat(oncology): load uploaded cover images`
+7. [x] Deploy checklist (`UPLOAD_DIR`, volume) + Postman + histórico. → `📚 docs(release): …`, `📚 docs(tasks): …`
 
 ---
 
@@ -95,4 +95,4 @@
 - [x] Mobile muda só no resolvedor de imagem
 - [x] Checklist ≤ 10 itens
 
-**Gate = Livre** (padrão de imagem confirmável antes do `/exec`)
+**Gate = Implementado em `feat/GerenciadorWeb`** (02/12/2026) — e2e `admin-cover-upload` escrito, rodar localmente. Ajuste em relação ao plano: "excluir" no catálogo só inativa, então a capa só é apagada quando é trocada.

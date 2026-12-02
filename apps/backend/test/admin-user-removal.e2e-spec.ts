@@ -21,6 +21,8 @@ describe('Exclusão de contas pelo admin (e2e)', () => {
   let patientId: string;
 
   const auth = () => ({ Authorization: `Bearer ${token}` });
+  // W04-6: o painel sempre informa o motivo da exclusão.
+  const REASON = { reason: 'Pedido do titular por e-mail' };
 
   beforeAll(async () => {
     ({ app, prisma } = await createApp());
@@ -43,6 +45,7 @@ describe('Exclusão de contas pelo admin (e2e)', () => {
     const res = await api(app)
       .delete(`/users/${adminId}`)
       .set(auth())
+      .send(REASON)
       .expect(403);
 
     expect(res.body.code).toBe('SELF_DELETE_FORBIDDEN');
@@ -60,6 +63,7 @@ describe('Exclusão de contas pelo admin (e2e)', () => {
       const res = await api(app)
         .delete(`/users/${otherAdminId}`)
         .set(auth())
+        .send(REASON)
         .expect(409);
 
       expect(res.body.code).toBe('LAST_ADMIN');
@@ -73,13 +77,21 @@ describe('Exclusão de contas pelo admin (e2e)', () => {
   });
 
   it('excluir PATIENT continua respondendo 200', async () => {
-    await api(app).delete(`/users/${patientId}`).set(auth()).expect(200);
+    await api(app)
+      .delete(`/users/${patientId}`)
+      .set(auth())
+      .send(REASON)
+      .expect(200);
 
     expect(await prisma.user.count({ where: { id: patientId } })).toBe(0);
   });
 
   it('excluir outro ADMIN é permitido enquanto restar um ADMIN ativo', async () => {
-    await api(app).delete(`/users/${otherAdminId}`).set(auth()).expect(200);
+    await api(app)
+      .delete(`/users/${otherAdminId}`)
+      .set(auth())
+      .send(REASON)
+      .expect(200);
 
     expect(await prisma.user.count({ where: { id: otherAdminId } })).toBe(0);
   });

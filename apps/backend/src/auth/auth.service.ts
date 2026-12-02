@@ -62,6 +62,15 @@ export class AuthService {
     }
 
     if (user.status !== 'ACTIVE') {
+      // Suspensa pelo painel: só um ADMIN reativa. Código próprio para o app não oferecer
+      // a reativação que vale para a suspensão feita pelo próprio titular.
+      if (user.status === 'INACTIVE' && user.suspendedByAdmin) {
+        throw new ForbiddenException({
+          message:
+            'Esta conta foi suspensa pela equipe do OncoMente. Fale com o suporte para reativá-la.',
+          code: 'ACCOUNT_SUSPENDED_BY_ADMIN',
+        });
+      }
       if (user.status !== 'INACTIVE' || !reactivate) {
         throw new ForbiddenException({
           message: 'Esta conta está com o acesso suspenso.',

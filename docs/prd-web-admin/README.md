@@ -1,7 +1,7 @@
 # PRDs — Painel Administrativo Web (OncoMente)
 
-> Estado: planejamento. Nenhum código de `apps/web` foi alterado; hoje ele é o template padrão do Vite.
-> O frontend oficial ainda será entregue. Estes PRDs definem **comportamento, contrato de API e regras de permissão**, não o visual.
+> Estado (dez/2026): PRDs 01 a 05 implementados em `apps/web` e `apps/backend` (pendências em
+> `apps/web/docs/PENDENCIAS-GERENCIADOR.md`). Estes PRDs definem **comportamento, contrato de API e regras de permissão**, não o visual.
 > Base verificada no backend em 2026-11-16 (`apps/backend/src`).
 
 ## Para quem é

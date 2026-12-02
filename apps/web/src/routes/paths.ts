@@ -7,6 +7,7 @@ export const paths = {
   account: '/admin/conta',
   users: '/admin/usuarios',
   user: (id: string) => `/admin/usuarios/${id}`,
+  privacy: '/admin/privacidade',
   content: '/admin/conteudo',
   contentTab: (tab: ContentTab) => `/admin/conteudo/${tab}`,
   contentNew: (tab: ContentTab) => `/admin/conteudo/${tab}/novo`,

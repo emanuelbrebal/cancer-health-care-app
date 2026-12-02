@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList, Pressable, Image, StyleSheet, RefreshControl } from 'react-native';
+import { View, Text, FlatList, Pressable, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import leisureService, { Book } from '@/src/services/leisureService';
 import { getMediaImage } from '@/src/constants/mediaImageMap';
+import { MediaImage } from '@/src/components/ui/Images/MediaImage';
 import SearchBar from '@/src/components/ui/SearchBar';
 import { useAsyncResource } from '@/src/hooks/useAsyncResource';
 import { EmptyState, ErrorState, LoadingState } from '@/src/components/ds/States';
@@ -92,7 +93,7 @@ export default function BooksListScreen() {
             accessibilityRole="button"
             accessibilityLabel={item.author ? `${item.title}, de ${item.author}` : item.title}
           >
-            <Image source={getMediaImage(item.imagePath)} style={styles.cover} resizeMode="cover" accessible={false} />
+            <MediaImage source={getMediaImage(item.imagePath)} style={styles.cover} resizeMode="cover" accessible={false} />
             <View style={styles.cardText}>
               <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
               {!!item.author && <Text style={styles.author} numberOfLines={1}>{item.author}</Text>}

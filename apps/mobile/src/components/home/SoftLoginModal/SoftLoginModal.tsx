@@ -42,6 +42,9 @@ export default function SoftLoginModal({ visible, onDismiss }: Props) {
       const status = err?.response?.status;
       if (status === 401 || status === 404) {
         setError('E-mail ou senha incorretos.');
+      } else if (status === 403) {
+        // Conta suspensa (pelo titular sem confirmar a reativação, ou pelo painel).
+        setError(err.response?.data?.message ?? 'Esta conta está com o acesso suspenso.');
       } else if (!err?.response) {
         setError('Sem conexão. Verifique sua internet.');
       } else {

@@ -21,7 +21,7 @@ cookie de sessão é `Secure`, e o navegador só o aceita em `http` quando o hos
 
 | Comando (raiz) | O quê |
 |---|---|
-| `npm run build -w web` | `tsc -b` + build do Vite |
+| `npm run build -w web` | `tsc -b` + build do Vite (falha sem `VITE_API_URL`, para não publicar apontando para localhost) |
 | `npm run lint -w web` | ESLint |
 | `npm run test -w web` | Vitest (unidade e componentes) |
 

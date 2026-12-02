@@ -53,8 +53,11 @@ model User {
   lastAiAnalysis DateTime?
 
   // INACTIVE = acesso suspenso pelo titular ou por ADMIN; os dados ficam preservados.
-  status      StatusEnum @default(ACTIVE)
-  suspendedAt DateTime?
+  status           StatusEnum @default(ACTIVE)
+  suspendedAt      DateTime?
+  // Suspensão feita pelo painel: só um ADMIN reativa (o login com reactivate é recusado).
+  suspendedByAdmin Boolean    @default(false)
+  suspensionReason String?    @db.VarChar(500)
 
   logs          DailyLog[]
   treatments    Treatment[]
@@ -104,6 +107,28 @@ model ConsentRecord {
 }
 
 // Registro de exclusão de conta sem dado pessoal: userRef é o id pseudonimizado.
+enum AdminActionType {
+  SUSPEND
+  REACTIVATE
+  DELETE
+}
+
+// Trilha das ações do painel sobre contas (PRD 04 crit. 6). O alvo fica pseudonimizado
+// (mesmo HMAC de UserDeletionLog.userRef), então o registro sobrevive à exclusão da conta
+// sem guardar nome nem e-mail. O autor é o id do ADMIN, sem FK, para não sumir com ele.
+model AdminActionLog {
+  id        String          @id @default(uuid())
+  actorId   String
+  action    AdminActionType
+  targetRef String
+  reason    String?         @db.VarChar(500)
+  createdAt DateTime        @default(now())
+
+  @@index([targetRef])
+  @@index([createdAt])
+  @@map("admin_action_logs")
+}
+
 model UserDeletionLog {
   id        String   @id @default(uuid())
   userRef   String   @map("userId")

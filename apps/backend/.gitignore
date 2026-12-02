@@ -3,6 +3,10 @@
 /node_modules
 /build
 
+# Capas enviadas pelo painel (dev e e2e)
+/uploads
+/test-uploads
+
 # Logs
 logs
 *.log

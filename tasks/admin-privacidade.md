@@ -30,8 +30,8 @@
 4. e2e com contagens conhecidas batendo com o banco, incluindo o caso "< 5".
 
 **Perguntas bloqueadoras**
-1. A supressão "< 5" vale também na tela de uma conta específica (histórico individual)? Proposta: não (já é uma conta identificada pelo admin); só nos agregados.
-2. A data de vigência do termo vem de onde? Hoje há `CONSENT_TERM_VERSION` no `.env`; precisa de uma data configurável também?
+1. A supressão "< 5" vale também na tela de uma conta específica (histórico individual)? **Decidido (02/12/2026): não**, só nos agregados (a conta já é identificada pelo admin).
+2. A data de vigência do termo vem de onde? Hoje há `CONSENT_TERM_VERSION` no `.env`; precisa de uma data configurável também? **Decidido (02/12/2026): nova variável `CONSENT_TERM_EFFECTIVE_DATE` no `.env`**, ao lado da versão.
 
 **Premissas:** módulo `consent/` com histórico por finalidade e versão já existe (CLAUDE.md, `ConsentGuard`); `UserDeletionLog` guarda o registro pseudonimizado (`schema.prisma:107`).
 
@@ -58,19 +58,19 @@
 
 ## FASE 4 — Checklist de execução
 
-1. [ ] Responder bloqueadoras; ler `consent/` e `UserDeletionLog`.
-2. [ ] Backend summary + supressão < 5. → `✨ feat(consent): add admin consent summary` + e2e
-3. [ ] Backend histórico por conta + exclusões. → `✨ feat(consent): add admin consent history` + e2e
-4. [ ] Web: página Privacidade. → `✨ feat(web): add privacy overview`
-5. [ ] Web: consentimentos no detalhe da conta + lista de exclusões. → `✨ feat(web): show account consents`
-6. [ ] Testes + Postman + histórico. → `🧪 test(web): …`, `📚 docs(tasks): …`
+1. [x] Responder bloqueadoras; ler `consent/` e `UserDeletionLog`.
+2. [x] Backend summary + supressão < 5. → `✨ feat(consent): add admin consent summary` + e2e
+3. [x] Backend histórico por conta + exclusões. → `✨ feat(consent): add admin consent history` + e2e
+4. [x] Web: página Privacidade. → `✨ feat(web): add privacy overview`
+5. [x] Web: consentimentos no detalhe da conta + lista de exclusões. → `✨ feat(web): show account consents`
+6. [x] Testes + Postman + histórico. → `🧪 test(web): …`, `📚 docs(tasks): …`
 
 ---
 
 ## FASE 5 — Verificação
 
-- [ ] Perguntas bloqueadoras respondidas
+- [x] Perguntas bloqueadoras respondidas
 - [x] Sem escrita de consentimento de terceiro
 - [x] Checklist ≤ 10 itens
 
-**Gate = Rascunho**
+**Gate = Implementado em `feat/GerenciadorWeb`** (02/12/2026) — e2e `admin-privacy` escrito, rodar localmente.

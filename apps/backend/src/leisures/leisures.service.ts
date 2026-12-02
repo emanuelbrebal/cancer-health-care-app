@@ -4,13 +4,17 @@ import { CreateLeisureDto } from './dto/create-leisure.dto';
 import { UpdateLeisureDto } from './dto/update-leisure.dto';
 import { AdminLeisureQueryDto } from './dto/admin-leisure-query.dto';
 import { rethrowUnique } from 'common/prisma/rethrow-unique';
+import { CoverStorage } from 'src/uploads/cover-storage';
 
 const DUPLICATE_NAME = 'Já existe uma atividade com este nome.';
 const NOT_FOUND = 'Atividade de lazer não encontrada.';
 
 @Injectable()
 export class LeisuresService {
-  constructor(private readonly repository: LeisureRepository) {}
+  constructor(
+    private readonly repository: LeisureRepository,
+    private readonly covers: CoverStorage,
+  ) {}
 
   async create(dto: CreateLeisureDto) {
     return this.repository
@@ -47,10 +51,12 @@ export class LeisuresService {
 
   // Vale também para item inativo: o painel edita antes de reativar.
   async update(id: string, dto: UpdateLeisureDto) {
-    await this.findAnyStatus(id);
-    return this.repository
+    const current = await this.findAnyStatus(id);
+    const updated = await this.repository
       .update(id, dto)
       .catch((e) => rethrowUnique(e, DUPLICATE_NAME));
+    await this.covers.replaced(current.image_path, updated.image_path);
+    return updated;
   }
 
   async remove(id: string) {

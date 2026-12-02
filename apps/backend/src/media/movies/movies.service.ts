@@ -4,6 +4,7 @@ import { MediaRulesService } from '../common/media-rules.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { MoviesRepository } from './movies.repository';
+import { CoverStorage } from 'src/uploads/cover-storage';
 
 const NOT_FOUND = 'Filme não encontrado.';
 
@@ -12,6 +13,7 @@ export class MoviesService {
   constructor(
     private readonly moviesRepository: MoviesRepository,
     private readonly rules: MediaRulesService,
+    private readonly covers: CoverStorage,
   ) {}
 
   async create(dto: CreateMovieDto) {
@@ -52,7 +54,9 @@ export class MoviesService {
         id,
       );
     }
-    return this.moviesRepository.update(id, dto);
+    const updated = await this.moviesRepository.update(id, dto);
+    await this.covers.replaced(current.image_path, updated.image_path);
+    return updated;
   }
 
   async remove(id: string) {

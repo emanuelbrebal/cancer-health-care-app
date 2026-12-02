@@ -16,6 +16,7 @@ import { MascotModule } from './mascot/mascot.module';
 import { ConsentModule } from './consent/consent.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
   imports: [
@@ -34,6 +35,8 @@ import { APP_GUARD } from '@nestjs/core';
     TreatmentsModule,
     MascotModule,
     ConsentModule,
+    // Capas enviadas pelo painel
+    UploadsModule,
     // Rate limit global: 120 requisições por minuto
     ThrottlerModule.forRoot([
       {

@@ -12,6 +12,7 @@ import type {
   MediaPayload,
   Paginated,
 } from '@/features/content/types'
+import type { CoverKind } from '@/features/content/cover'
 import { http } from './http'
 
 // O backend responde em dois formatos: POST devolve `{ message, data }`; PATCH devolve o
@@ -123,5 +124,15 @@ export const leisureService = {
   },
   async inactivate(id: string) {
     await http.delete(`/leisures/${id}`)
+  },
+}
+
+export const contentService = {
+  /** Envia a capa (multipart) e devolve o `path` padronizado pelo servidor (WebP). */
+  async uploadCover(kind: CoverKind, file: File) {
+    const form = new FormData()
+    form.append('file', file)
+    const { data } = await http.post<{ path: string }>('/admin/uploads/cover', form, { params: { kind } })
+    return data.path
   },
 }

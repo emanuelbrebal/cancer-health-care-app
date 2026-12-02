@@ -21,7 +21,7 @@ export function apiErrorMessage(error: unknown, fallback = 'Não foi possível c
 
   const { status, data } = error.response
   if (status === 429) return 'Muitas tentativas. Aguarde um minuto.'
-  if (data?.code === 'ACCOUNT_SUSPENDED') return 'Conta suspensa.'
+  if (data?.code === 'ACCOUNT_SUSPENDED' || data?.code === 'ACCOUNT_SUSPENDED_BY_ADMIN') return 'Conta suspensa.'
   if (data?.code === 'ADMIN_ONLY') return 'Acesso restrito a administradores.'
   if (status >= 500) return 'O servidor encontrou um erro. Tente novamente em instantes.'
 

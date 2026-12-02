@@ -1,0 +1,23 @@
+# Gerado na subida do container (envsubst do nginx oficial): ${API_ORIGIN} vem do ambiente.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    server_tokens off;
+
+    # Arquivos com hash no nome: cache de 1 ano.
+    location /assets/ {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # SPA: rota desconhecida cai no index.html (o React Router resolve). Sem cache no HTML,
+    # para um deploy novo valer na hora.
+    location / {
+        include /etc/nginx/conf.d/security-headers.inc;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

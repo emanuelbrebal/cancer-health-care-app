@@ -4,6 +4,7 @@ import { MediaRulesService } from '../common/media-rules.service';
 import { BooksRepository } from './books.repository';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
+import { CoverStorage } from 'src/uploads/cover-storage';
 
 const NOT_FOUND = 'Livro não encontrado.';
 
@@ -12,6 +13,7 @@ export class BooksService {
   constructor(
     private readonly booksRepository: BooksRepository,
     private readonly rules: MediaRulesService,
+    private readonly covers: CoverStorage,
   ) {}
 
   async create(dto: CreateBookDto) {
@@ -49,7 +51,9 @@ export class BooksService {
         id,
       );
     }
-    return this.booksRepository.update(id, dto);
+    const updated = await this.booksRepository.update(id, dto);
+    await this.covers.replaced(current.image_path, updated.image_path);
+    return updated;
   }
 
   async remove(id: string) {
