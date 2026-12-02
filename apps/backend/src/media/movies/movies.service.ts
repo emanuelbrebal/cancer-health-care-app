@@ -60,9 +60,7 @@ export class MoviesService {
   }
 
   async remove(id: string) {
-    const current = await this.findOne(id);
-    const deleted = await this.moviesRepository.delete(id);
-    await this.covers.replaced(current.image_path, null);
-    return deleted;
+    await this.findOne(id);
+    return this.moviesRepository.delete(id);
   }
 }

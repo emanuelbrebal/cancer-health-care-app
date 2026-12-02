@@ -24,7 +24,10 @@ export abstract class CoverStorage {
   abstract save(data: Buffer): Promise<string>;
   abstract remove(path: string): Promise<void>;
 
-  /** Depois de salvar um item: apaga a capa enviada anterior, se ela mudou. */
+  /**
+   * Depois de salvar um item: apaga a capa enviada anterior, se ela mudou. "Excluir" no
+   * catálogo só inativa (o item pode ser reativado), então a capa fica.
+   */
   async replaced(
     previous: string | null | undefined,
     next: string | null | undefined,

@@ -113,7 +113,7 @@ describe('Upload de capas (e2e)', () => {
       .expect(403);
   });
 
-  it('trocar a capa de um livro apaga o arquivo anterior; excluir apaga a atual', async () => {
+  it('trocar a capa de um livro apaga o arquivo anterior; inativar mantém a atual', async () => {
     const first = (await upload('book', await png()).expect(201)).body
       .path as string;
     const second = (await upload('book', await png()).expect(201)).body
@@ -140,6 +140,6 @@ describe('Upload de capas (e2e)', () => {
     expect(onDisk(second)).toBe(true);
 
     await api(app).delete(`/books/${id}`).set(auth()).expect(200);
-    expect(onDisk(second)).toBe(false);
+    expect(onDisk(second)).toBe(true);
   });
 });

@@ -57,9 +57,7 @@ export class BooksService {
   }
 
   async remove(id: string) {
-    const current = await this.findOne(id);
-    const deleted = await this.booksRepository.delete(id);
-    await this.covers.replaced(current.image_path, null);
-    return deleted;
+    await this.findOne(id);
+    return this.booksRepository.delete(id);
   }
 }

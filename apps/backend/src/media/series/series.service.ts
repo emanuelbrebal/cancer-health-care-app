@@ -63,9 +63,6 @@ export class SeriesService {
 
   async remove(id: string) {
     await this.findOne(id);
-    const current = await this.seriesRepository.findAnyStatus(id);
-    const deleted = await this.seriesRepository.delete(id);
-    await this.covers.replaced(current?.image_path, null);
-    return deleted;
+    return this.seriesRepository.delete(id);
   }
 }
