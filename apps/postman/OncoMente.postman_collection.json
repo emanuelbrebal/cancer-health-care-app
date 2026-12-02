@@ -2110,6 +2110,41 @@
             },
             "description": "Troque books por movies, series ou leisures. Idempotente."
           }
+        },
+        {
+          "name": "Enviar capa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Somente ADMIN. multipart/form-data com o campo file (JPEG, PNG ou WebP, até 5 MB). kind = book | movie | series | leisure. Devolve { path } (WebP 600×900 ou 960×540) para usar em image_path. 413 IMAGE_TOO_LARGE; 415 UNSUPPORTED_IMAGE.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/uploads/cover?kind=book",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "uploads",
+                "cover"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "book"
+                }
+              ]
+            }
+          }
         }
       ]
     },
