@@ -1,6 +1,6 @@
 # 03 — Gerenciador Web (Painel Administrativo)
 
-> Estado atual: `apps/web` é o template padrão do Vite (React 19 + TS 5.9 + Vite 7, sem dependências de app). Commits na pasta: só setup.
+> Estado (dez/2026): o recorte dos PRDs (`docs/prd-web-admin/`) está implementado. Os módulos deste plano que ficaram **fora** dos PRDs (KPIs, auditoria geral, mascote, mensagens diárias, meses de conscientização, logs de emergência) aguardam decisão de escopo (`apps/web/docs/PENDENCIAS-GERENCIADOR.md`).
 
 ## FASE 1 — Escopo
 

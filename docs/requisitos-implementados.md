@@ -78,15 +78,18 @@
 | RF-L06 | Revogar não apaga dados; só bloqueia | Implementado | `consent.service.ts` |
 | RF-L07 | Revogar Notificações cancela lembretes agendados; sem consentimento não agenda | Implementado | `notificationService.ts` (`canNotify`); `Privacy/index.tsx` |
 
-### 1.7 Administração (backend; painel web ainda não entregue)
+### 1.7 Administração (painel web `apps/web`, somente ADMIN)
 
 | ID | Requisito | Status | Onde |
 |---|---|---|---|
-| RF-W01 | CRUD de livros, filmes, séries e atividades restrito a ADMIN | Implementado (API) | `media/*`, `leisures/*`; `auth/guards/roles.guard.ts` |
-| RF-W02 | Listagem de usuários restrita a ADMIN | Implementado (API) | `GET /users` |
-| RF-W03 | Painel web administrativo | **Especificado** (PRDs) | `docs/prd-web-admin/` |
-
----
+| RF-W01 | CRUD de livros, filmes, séries e atividades restrito a ADMIN, com inativar/reativar, filtros e paginação no servidor | Implementado | `media/*`, `leisures/*`; `apps/web/src/pages/content/` |
+| RF-W02 | Listagem de contas com busca (nome ou e-mail exato), filtros por status e perfil e paginação no servidor, sem telefone, nascimento ou foto | Implementado | `GET /users` (`AdminUserMapper`); `apps/web/src/pages/users/UsersListPage.tsx` |
+| RF-W03 | Painel web administrativo (login só ADMIN, sessão por cookie HttpOnly, 30 min de inatividade) | Implementado | `apps/web`; `auth/auth-web.controller.ts` |
+| RF-W04 | Suspender e reativar conta pelo painel com motivo; conta suspensa pelo painel não se reativa no login | Implementado | `user/admin-users.controller.ts`; `auth.service.ts` (`ACCOUNT_SUSPENDED_BY_ADMIN`) |
+| RF-W05 | Excluir conta pelo painel com motivo e confirmação em duas etapas; nunca a própria nem a última ADMIN | Implementado | `DELETE /users/:id`; `UserDetailPage.tsx` |
+| RF-W06 | Trilha das ações do painel sobre contas (autor, ação, alvo pseudonimizado, motivo, data) | Implementado | tabela `admin_action_logs` |
+| RF-W07 | Visão de privacidade: agregados de consentimento por finalidade e versão, com supressão de grupos < 5; histórico de consentimento por conta (somente leitura); registro de exclusões | Implementado | `consent/admin-privacy.*`; `apps/web/src/pages/privacy/` |
+| RF-W08 | Capa por upload (JPEG/PNG/WebP ≤ 5 MB → WebP 2:3 ou 16:9, sem metadados), servida pela API e usada pelo app | Implementado | `uploads/*`; `CoverField.tsx`; `apps/mobile/src/constants/mediaImageMap.ts` |
 
 ## 2. Requisitos não funcionais
 
