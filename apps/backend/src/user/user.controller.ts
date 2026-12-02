@@ -15,6 +15,8 @@ import {
 } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
+import { AdminUsersQueryDto } from './dto/admin-users-query.dto';
+import { AdminAccountActionDto } from './dto/admin-account-action.dto';
 import { Throttle } from '@nestjs/throttler';
 import { UserMapper } from './user.mapper';
 import { AdminUserMapper } from './admin-user.mapper';
@@ -33,10 +35,9 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @Get()
-  async findAll(@Query('limit') limit?: string) {
-    const take = limit ? Math.min(parseInt(limit, 10) || 100, 500) : 100;
-    const users = await this.usersService.findAll(take);
-    return users.map((u) => AdminUserMapper.toDto(u));
+  async findAll(@Query() query: AdminUsersQueryDto) {
+    const page = await this.usersService.listForAdmin(query);
+    return { ...page, items: page.items.map((u) => AdminUserMapper.toDto(u)) };
   }
 
   @Post('me/suspend')
@@ -86,8 +87,12 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN)
   @Delete(':id')
-  async remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-    await this.usersService.removeByAdmin(id, req.user.userId);
+  async remove(
+    @Param('id') id: string,
+    @Body() dto: AdminAccountActionDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.usersService.removeByAdmin(id, req.user.userId, dto.reason);
     return { message: 'Usuário removido com sucesso' };
   }
 }

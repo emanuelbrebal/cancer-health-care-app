@@ -13,6 +13,8 @@ export class AdminUserMapper {
       pronoun: user.pronoun,
       status: user.status,
       suspendedAt: user.suspendedAt,
+      suspendedByAdmin: user.suspendedByAdmin,
+      suspensionReason: user.suspensionReason,
       createdAt: user.createdAt,
     };
   }
