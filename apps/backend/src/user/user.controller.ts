@@ -17,6 +17,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { DeleteAccountDto } from './dto/delete-account.dto';
 import { Throttle } from '@nestjs/throttler';
 import { UserMapper } from './user.mapper';
+import { AdminUserMapper } from './admin-user.mapper';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { UsersService } from './user.service';
 import { UserRole } from '@prisma/client';
@@ -35,7 +36,7 @@ export class UsersController {
   async findAll(@Query('limit') limit?: string) {
     const take = limit ? Math.min(parseInt(limit, 10) || 100, 500) : 100;
     const users = await this.usersService.findAll(take);
-    return users.map((u) => UserMapper.toDto(u));
+    return users.map((u) => AdminUserMapper.toDto(u));
   }
 
   @Post('me/suspend')
@@ -61,7 +62,10 @@ export class UsersController {
       throw new ForbiddenException('Sem permissão para ver este usuário.');
     }
     const user = await this.usersService.findOne(id);
-    return UserMapper.toDto(user);
+    // O titular vê o próprio perfil completo; o ADMIN vendo outra conta recebe o recorte mínimo.
+    return req.user.userId === id
+      ? UserMapper.toDto(user)
+      : AdminUserMapper.toDto(user);
   }
 
   @Patch(':id')
