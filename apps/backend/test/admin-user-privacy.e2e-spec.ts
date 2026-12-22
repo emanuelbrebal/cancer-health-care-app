@@ -50,7 +50,9 @@ describe('Dados de contas vistos pelo admin (e2e)', () => {
       .set(bearer(adminToken))
       .expect(200);
 
-    const patient = res.body.find((u: { id: string }) => u.id === patientId);
+    const patient = res.body.items.find(
+      (u: { id: string }) => u.id === patientId,
+    );
     expect(patient).toBeDefined();
     for (const field of PERSONAL_FIELDS)
       expect(patient).not.toHaveProperty(field);
