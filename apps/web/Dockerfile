@@ -1,6 +1,6 @@
 # Painel administrativo: build estático do Vite servido por nginx com headers de segurança.
 # VITE_API_URL entra no build (URL pública da API, HTTPS) e vira a origem liberada na CSP.
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
