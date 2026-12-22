@@ -85,5 +85,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build apps/backend
+      - run: docker build -t oncomente-api apps/backend
       - run: docker build --build-arg VITE_API_URL=https://api.example.com apps/web
+      - name: A API sobe e aplica as migrations
+        run: |
+          docker compose -f docker-compose.test.yml up -d --wait
+          docker run -d --name api --network host \
+            -e NODE_ENV=production -e PORT=3000 \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5433/oncomente_test \
+            -e JWT_SECRET=ci-only-jwt-secret-with-more-than-32-characters \
+            -e PSEUDONYM_KEY=ci-only-pseudonym-key-with-more-than-32-characters \
+            oncomente-api
+          for i in $(seq 30); do curl -fsS http://localhost:3000/ && exit 0; sleep 2; done
+          docker logs api; exit 1
