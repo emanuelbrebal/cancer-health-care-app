@@ -190,3 +190,9 @@ $ npm install
 # Inicie o bundler do Expo
 $ npx expo start
 ```
+
+## Documentação
+
+- [Instalação](docs/INSTALL.md)
+- [Arquitetura](docs/ARQUITETURA.md)
+- [API](docs/API.md)

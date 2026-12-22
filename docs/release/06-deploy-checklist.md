@@ -48,7 +48,7 @@ Gerar segredos: `node -e "console.log(require('crypto').randomBytes(48).toString
 - [ ] Migrations: o `Dockerfile` roda `npx prisma migrate deploy` antes de `node dist/src/main`; container não sobe se uma migration falhar.
 - [ ] Banco novo testado do zero: `apps/backend/test/global-setup.ts` aplica todas as migrations no Postgres descartável a cada `npm run test:e2e`.
 - [ ] **Seed bloqueado em produção** (`prisma/seed.ts` recusa `NODE_ENV=production`). Conteúdo inicial entra pelo painel admin ou por seed rodado em staging e exportado.
-- [ ] Criar o primeiro usuário `ADMIN` manualmente (rotas de escrita de conteúdo exigem `ADMIN`).
+- [ ] Criar o primeiro `ADMIN` com `npm run admin:create` ([`INSTALL.md`](../INSTALL.md), seção 4).
 
 ## 3. Rede e exposição
 
