@@ -70,23 +70,24 @@ Já estava bem resolvido (evidência para a banca): access token só em memória
 login web recusa não-ADMIN; rate limit; `ValidationPipe({ whitelist: true })`; diário e tratamentos filtrados pelo
 dono e com `ConsentGuard`; `?next=` só aceita `/admin…`; segredos fracos recusados em produção.
 
-## 6. O que precisa rodar na sua máquina
+## 6. O que falta rodar (atualizado em 22/12/2026)
 
-- [ ] `npx prisma migrate deploy` em `apps/backend` (migration `20261202000000_admin_account_actions`; aplicada
-      com sucesso num Postgres zerado junto com as anteriores, via `psql`).
-- [ ] `npm run test:e2e -w backend`. Novos: `admin-user-privacy`, `admin-account-actions`, `admin-privacy`,
-      `admin-cover-upload`; alterado: `admin-user-removal` (DELETE agora envia motivo).
-- [ ] `CONSENT_TERM_EFFECTIVE_DATE` no `.env` do backend com a data **real** de vigência do termo (o `.env.example`
-      traz `2026-11-16`, data da migration de consentimento, só como exemplo).
+Já feito: migrations em banco vazio, unitários (97), e2e (90), CI, ensaio de instalação com
+[`docs/INSTALL.md`](../../../docs/INSTALL.md) e criação do ADMIN (`npm run admin:create`).
+
+- [ ] `CONSENT_TERM_EFFECTIVE_DATE` no `.env` com a data **real** de vigência do termo.
 - [ ] Roteiro manual: [`ROTEIRO-TESTE-MANUAL.md`](ROTEIRO-TESTE-MANUAL.md).
-- [ ] App mobile: abrir Lazer com um item que tenha capa enviada pelo painel (o mobile só foi checado com `tsc` e lint).
+- [ ] App mobile em aparelho: abrir Lazer com uma capa enviada pelo painel.
+- [ ] Gerar o APK com a URL real da API (exige conta Expo).
+- [ ] HTTPS com domínio no servidor de quem for hospedar.
 
-## 7. A confirmar com você
+## 7. Trabalhos futuros
 
-- KPIs, auditoria geral, configuração do mascote, mensagens diárias, meses de conscientização e logs de emergência
-  estão em `tasks/tcc-final/03-web-admin.md`, mas fora dos PRDs. Entram no TCC ou ficam fora?
-- O painel não oferece suspender nem excluir contas ADMIN (o backend aceita, protegendo o último ADMIN ativo).
-  Manter assim?
+KPIs, auditoria geral, configuração do mascote, mensagens diárias, meses de conscientização e logs de emergência no
+painel (estão em `tasks/tcc-final/03-web-admin.md`, fora dos PRDs); Prisma 6 → 7.
+
+Decisão em aberto: o painel não oferece suspender nem excluir contas ADMIN (o backend aceita, protegendo o último
+ADMIN ativo).
 
 ## 8. Correções aplicadas (histórico)
 
