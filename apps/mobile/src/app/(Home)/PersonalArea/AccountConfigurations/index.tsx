@@ -7,6 +7,7 @@ import { UserProfileCenter } from '@/src/components/ui/UserProfile/ProfileCenter
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { router } from 'expo-router';
 import api from '@/src/services/api';
+import { cancelAllReminders } from '@/src/services/reminderService';
 import { toastService } from '@/src/services/toastService';
 import { Ionicons } from '@expo/vector-icons';
 import { TextField } from '@/src/components/ds/TextField';
@@ -52,8 +53,10 @@ export default function AccountConfigurationIndex() {
   const needsPassword = accountAction === 'delete';
   const copy = ACCOUNT_ACTION_COPY[accountAction ?? 'delete'];
 
-  const handleLogout = () => {
+  // Quem sai por vontade própria deixa de receber lembretes; a sessão expirada não passa por aqui.
+  const leaveAccount = () => {
     logout();
+    cancelAllReminders().catch(() => {});
     router.replace('/(auth)/LoginScreen');
   };
 
@@ -67,8 +70,7 @@ export default function AccountConfigurationIndex() {
     try {
       if (accountAction === 'suspend') await api.post('/users/me/suspend');
       else await api.delete('/users/me', { data: { password } });
-      logout();
-      router.replace('/(auth)/LoginScreen');
+      leaveAccount();
       toastService.success(copy.done);
     } catch (error: any) {
       setDeleting(false);
@@ -90,7 +92,7 @@ export default function AccountConfigurationIndex() {
   const securityData: BaseActionItem[] = [
     { id: '0', title: 'Privacidade e consentimentos', route: '/PersonalArea/AccountConfigurations/Privacy' },
     { id: '1', title: 'Mudar senha', route: '/PersonalArea/AccountConfigurations/ChangePassword' },
-    { id: '2', title: 'Encerrar sessão', action: handleLogout },
+    { id: '2', title: 'Encerrar sessão', action: leaveAccount },
     { id: '3', title: 'Suspender acesso', action: () => setAccountAction('suspend') },
     { id: '4', title: 'Excluir conta e dados', textColor: '#FF4C4C', action: () => setAccountAction('delete') },
   ];

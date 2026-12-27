@@ -6,7 +6,8 @@ import { Colors } from '@/src/constants/Colors';
 import { globalStyles } from '@/src/styles/global';
 import { Ionicons } from '@expo/vector-icons';
 import treatmentService, { Treatment, getDaysRemaining, getProgress } from '@/src/services/treatmentService';
-import { cancelTreatmentNotifications, removeHistoryByTreatmentId } from '@/src/services/notificationService';
+import { removeHistoryByTreatmentId } from '@/src/services/notificationService';
+import { cancelTreatmentReminders, syncReminders } from '@/src/services/reminderService';
 import { toastService } from '@/src/services/toastService';
 import { withConsent } from '@/src/components/auth/ConsentGate';
 
@@ -38,11 +39,10 @@ function TreatmentIndex() {
           style: 'destructive',
           onPress: async () => {
             try {
-              if (item.notificationIds?.length) {
-                await cancelTreatmentNotifications(item.notificationIds);
-              }
-              await removeHistoryByTreatmentId(item.id);
               await treatmentService.remove(item.id);
+              await cancelTreatmentReminders(item.id);
+              await removeHistoryByTreatmentId(item.id);
+              syncReminders();
               setTreatments((prev) => prev.filter((t) => t.id !== item.id));
               toastService.success('Tratamento removido com sucesso.');
             } catch {

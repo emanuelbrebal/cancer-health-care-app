@@ -6,10 +6,7 @@ import { Colors } from '@/src/constants/Colors';
 import { globalStyles } from '@/src/styles/global';
 import treatmentService from '@/src/services/treatmentService';
 import * as ExpoCalendar from 'expo-calendar/legacy';
-import {
-  scheduleTreatmentNotifications,
-  scheduleEndOfTreatmentNotification,
-} from '@/src/services/notificationService';
+import { syncReminders } from '@/src/services/reminderService';
 import { DateInput } from '@/src/components/ui/Inputs/DateInput';
 import { TimeInput } from '@/src/components/ui/Inputs/TimeInput';
 import { PhoneInput } from '@/src/components/ui/Inputs/PhoneInput';
@@ -85,7 +82,7 @@ function CreateTreatment() {
     setSaving(true);
     try {
       const calendarEventId = await createCalendarEvent(nome, horaInicio, dataFim);
-      const treatment = await treatmentService.save({
+      await treatmentService.save({
         nome,
         frequencia,
         horaInicio,
@@ -96,12 +93,7 @@ function CreateTreatment() {
         calendarEventId,
       });
 
-      const doseIds = await scheduleTreatmentNotifications(treatment.id, nome, horaInicio, frequencia);
-      const endId = await scheduleEndOfTreatmentNotification(nome, dataFim);
-      const notificationIds = [...doseIds, ...(endId ? [endId] : [])];
-      if (notificationIds.length > 0) {
-        await treatmentService.setNotificationIds(treatment.id, notificationIds);
-      }
+      await syncReminders({ askPermission: true });
 
       toastService.success('Tratamento salvo com sucesso!');
       setShowCalendarBanner(true);

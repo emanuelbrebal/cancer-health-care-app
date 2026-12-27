@@ -11,6 +11,7 @@ import {
 } from '@expo-google-fonts/montserrat';
 import { color } from '../constants/tokens';
 import { globalStyles } from '../styles/global';
+import { useReminderSync } from '../hooks/useReminderSync';
 import { addToHistory } from '../services/notificationService';
 import { toastConfig } from '../components/ds/Toast';
 import { DebugStatePanel } from '../components/ds/DebugStatePanel';
@@ -25,6 +26,8 @@ export default function RootLayout() {
     Montserrat_600SemiBold,
     Montserrat_700Bold,
   });
+
+  useReminderSync();
 
   useEffect(() => {
     const sub = Notifications.addNotificationReceivedListener(async (notification) => {
