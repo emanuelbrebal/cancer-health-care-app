@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { space } from "@/src/constants/tokens";
 import { globalStyles } from "@/src/styles/global";
+import { PASSWORD_HINT } from "@/src/utils/password";
 import { InputWithIcon } from "../ui/Inputs/InputWithIcon";
 import { SelectWithIcon } from "../ui/Inputs/SelectWithIcon";
 
@@ -67,6 +68,7 @@ export function RegisterForm({ setEmail, setPassword, setUserRole, setConfirmPas
         onChangeText={setPassword}
         label="Senha"
         placeholder='Mínimo de 6 caracteres'
+        hint={PASSWORD_HINT}
         error={errors.password}
       />
 

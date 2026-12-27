@@ -44,6 +44,11 @@ export default function LoginScreen() {
       else if (status === 404) setErrors({ email: 'Usuário não encontrado.' });
       // Conta suspensa (pelo titular sem confirmar a reativação, ou pelo painel): mensagem do servidor.
       else if (status === 403) setErrors({ email: err.response?.data?.message ?? 'Esta conta está com o acesso suspenso.' });
+      // Conta bloqueada por senhas erradas (mensagem do servidor) ou limite de tentativas por minuto.
+      else if (status === 429) {
+        const locked = err.response?.data?.code === 'LOGIN_LOCKED';
+        setErrors({ password: locked ? err.response.data.message : 'Muitas tentativas. Aguarde um minuto.' });
+      }
       else if (!err.response) setErrors({ email: 'Sem conexão. Tente novamente.' });
       else setErrors({ email: 'Erro ao fazer login. Tente novamente.' });
     } finally {

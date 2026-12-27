@@ -7,6 +7,7 @@ import { color, space, typography } from "@/src/constants/tokens";
 
 const labelStyles = StyleSheet.create({
   label: { ...typography.smallStrong, color: color.text.primary, marginBottom: space.xs },
+  hint: { ...typography.caption, color: color.text.secondary, marginTop: space.xxs },
 });
 
 interface InputWithIconProps extends Omit<TextInputProps, 'style'> {
@@ -17,9 +18,11 @@ interface InputWithIconProps extends Omit<TextInputProps, 'style'> {
   isPassword?: boolean;
   error?: string;
   label?: string;
+  /** Orientação sob o campo; o erro ocupa o lugar dela. */
+  hint?: string;
 }
 
-export function InputWithIcon({ iconLeftName, iconRightName, iconColor = Colors.lilacPrimary, isPassword = false, error, label, style, ...rest }: InputWithIconProps) {
+export function InputWithIcon({ iconLeftName, iconRightName, iconColor = Colors.lilacPrimary, isPassword = false, error, label, hint, style, ...rest }: InputWithIconProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   return (
@@ -33,6 +36,7 @@ export function InputWithIcon({ iconLeftName, iconRightName, iconColor = Colors.
           placeholderTextColor={Colors.purpleSecondary}
           secureTextEntry={isPassword && !isPasswordVisible}
           accessibilityLabel={label ?? rest.placeholder}
+          accessibilityHint={hint}
           {...rest}
         />
 
@@ -53,6 +57,7 @@ export function InputWithIcon({ iconLeftName, iconRightName, iconColor = Colors.
         )}
       </View>
       {error ? <Text style={InputStyles.errorText}>{error}</Text> : null}
+      {hint && !error ? <Text style={labelStyles.hint}>{hint}</Text> : null}
     </View>
   );
 }

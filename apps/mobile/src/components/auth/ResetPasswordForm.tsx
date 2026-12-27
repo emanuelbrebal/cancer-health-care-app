@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import { globalStyles } from "@/src/styles/global";
+import { PASSWORD_HINT } from "@/src/utils/password";
 import { InputWithIcon } from "../ui/Inputs/InputWithIcon";
 
 export interface ResetPasswordFormProps {
@@ -17,6 +18,7 @@ export function ResetPasswordForm({ setPassword, setConfirmPassword, error }: Re
         onChangeText={setPassword}
         label="Nova senha"
         placeholder="Mínimo de 6 caracteres"
+        hint={PASSWORD_HINT}
       />
 
       <InputWithIcon

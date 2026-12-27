@@ -6,6 +6,7 @@ import { InputWithIcon } from '@/src/components/ui/Inputs/InputWithIcon';
 import { router } from 'expo-router';
 import { authService } from '@/src/services/auth';
 import { toastService } from '@/src/services/toastService';
+import { PASSWORD_HINT, passwordError } from '@/src/utils/password';
 
 interface ChangePasswordErrors {
   currentPassword?: string;
@@ -28,7 +29,7 @@ export default function ChangePasswordScreen() {
     const next: ChangePasswordErrors = {};
     if (!currentPassword) next.currentPassword = 'Informe a senha atual.';
     if (!newPassword) next.newPassword = 'Informe a nova senha.';
-    else if (newPassword.length < 6) next.newPassword = 'A senha deve ter no mínimo 6 caracteres.';
+    else if (passwordError(newPassword)) next.newPassword = passwordError(newPassword);
     if (!confirmPassword) next.confirmPassword = 'Confirme a nova senha.';
     else if (newPassword !== confirmPassword) next.confirmPassword = 'As senhas não coincidem.';
     setErrors(next);
@@ -80,6 +81,7 @@ export default function ChangePasswordScreen() {
             <InputWithIcon
               iconLeftName="lock"
               placeholder="Mínimo 6 caracteres"
+              hint={PASSWORD_HINT}
               secureTextEntry
               value={newPassword}
               onChangeText={(v) => { setNewPassword(v); clearError('newPassword'); }}
