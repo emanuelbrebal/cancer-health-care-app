@@ -20,6 +20,7 @@ export function apiErrorMessage(error: unknown, fallback = 'Não foi possível c
   if (!error.response) return 'Não foi possível conectar ao servidor. Verifique sua conexão.'
 
   const { status, data } = error.response
+  if (data?.code === 'LOGIN_LOCKED' && typeof data.message === 'string') return data.message
   if (status === 429) return 'Muitas tentativas. Aguarde um minuto.'
   if (data?.code === 'ACCOUNT_SUSPENDED' || data?.code === 'ACCOUNT_SUSPENDED_BY_ADMIN') return 'Conta suspensa.'
   if (data?.code === 'ADMIN_ONLY') return 'Acesso restrito a administradores.'
