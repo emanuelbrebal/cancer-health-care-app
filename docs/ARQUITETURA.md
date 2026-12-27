@@ -41,6 +41,7 @@ O modelo está em `apps/backend/prisma/schema/schema.prisma`. Grupos principais:
 ## Segurança e privacidade
 
 - Senhas com bcrypt; token de acesso curto e refresh rotativo.
+- Senha nova com composição mínima e bloqueio de 15 minutos após 5 falhas por e-mail. A contagem fica em memória, como o limite de requisições: mais de uma instância da API exige armazenamento compartilhado.
 - Painel: refresh em cookie `HttpOnly; Secure; SameSite=Strict`.
 - Rotas de diário, tratamentos e mascote exigem consentimento da finalidade.
 - O administrador vê só o necessário de cada conta e não edita dados de terceiros.

@@ -118,7 +118,7 @@ As migrations rodam na subida. Não existe migration de volta: para reverter, vo
 | API reinicia sem parar | `JWT_SECRET` ou `PSEUDONYM_KEY` curta, ou iguais |
 | Build do painel falha | `VITE_API_URL` vazia |
 | Painel não mantém o login | Painel e API em domínios diferentes, ou `CORS_ORIGINS` sem a URL do painel |
-| Erro 429 | Limite de tentativas (login: 5 por minuto) |
+| Erro 429 | Limite de tentativas (login: 5 por minuto) ou, com `LOGIN_LOCKED`, 5 senhas erradas para o mesmo e-mail (15 minutos; reiniciar a API também libera) |
 | App não conecta | APK gerado com outra URL |
 
 ## Responsabilidades legais de quem hospeda

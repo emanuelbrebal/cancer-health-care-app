@@ -116,5 +116,6 @@ voltar à pessoa.
 - Não compartilhe a conta de administrador: as ações ficam registradas no nome de quem entrou.
 - Mensagens de bloqueio:
   - “Muitas tentativas. Aguarde um minuto.”: limite de tentativas de login atingido.
+  - “Acesso bloqueado por 15 minutos…”: 5 senhas erradas para o mesmo e-mail. Redefinir a senha libera na hora.
   - “Acesso restrito a administradores.”: a conta não é ADMIN.
   - “Conta suspensa.”: a conta de administrador foi suspensa.
