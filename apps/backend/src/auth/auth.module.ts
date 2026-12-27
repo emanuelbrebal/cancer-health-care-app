@@ -7,6 +7,7 @@ import { AuthWebController } from './auth-web.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailerModule } from '../mailer/mailer.module';
+import { LoginAttemptsService } from './login-attempts.service';
 import { SessionService } from './session.service';
 
 @Module({
@@ -29,7 +30,7 @@ import { SessionService } from './session.service';
       },
     }),
   ],
-  providers: [AuthService, SessionService, JwtStrategy],
+  providers: [AuthService, SessionService, LoginAttemptsService, JwtStrategy],
   controllers: [AuthController, AuthWebController],
   exports: [AuthService, SessionService],
 })

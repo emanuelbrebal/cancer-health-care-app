@@ -15,6 +15,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { MailerService } from '../mailer/mailer.service';
+import { LoginAttemptsService } from './login-attempts.service';
 import { SessionService } from './session.service';
 import type { JwtPayload } from './types/authenticated-request';
 
@@ -25,6 +26,7 @@ export class AuthService {
     private jwtService: JwtService,
     private mailerService: MailerService,
     private sessionService: SessionService,
+    private loginAttempts: LoginAttemptsService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -47,19 +49,20 @@ export class AuthService {
       throw new BadRequestException('E-mail é obrigatório para o login');
     }
 
+    this.loginAttempts.start(email);
+
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
 
-    if (!user) {
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      if (this.loginAttempts.isLocked(email)) {
+        throw this.loginAttempts.lockedError();
+      }
       throw new UnauthorizedException('E-mail ou senha incorretos');
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('E-mail ou senha incorretos');
-    }
+    this.loginAttempts.clear(email);
 
     if (user.status !== 'ACTIVE') {
       // Suspensa pelo painel: só um ADMIN reativa. Código próprio para o app não oferecer
@@ -232,6 +235,8 @@ export class AuthService {
       data: { password: hashed },
     });
     await this.sessionService.revokeAllForUser(user.id);
+    // Quem redefiniu provou ter acesso ao e-mail: libera o login na hora.
+    this.loginAttempts.clear(user.email);
 
     return { message: 'Senha redefinida com sucesso.' };
   }
