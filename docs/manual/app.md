@@ -88,6 +88,8 @@ Se o discador não abrir, o app mostra o número para você ligar manualmente.
 1. **Novo tratamento**: nome do medicamento (ex.: "Amoxicilina 500mg"), frequência, hora de início e data de término.
 2. Opcional: nome e telefone do médico e nome da instituição.
 3. Com o consentimento de **Notificações** ativo, o app agenda lembretes no próprio celular nos horários do tratamento.
+4. Os lembretes mudam junto quando você edita o tratamento e param no dia do término, ao excluir o tratamento ou ao encerrar a sessão.
+5. Em tratamentos longos, abra o app de vez em quando, principalmente perto do fim: é assim que ele ajusta os lembretes para pararem na data certa.
 
 ### 4.3 Calendário *(precisa do consentimento "Dados de saúde")*
 - Mostra os dias com tratamento e destaca o dia de hoje.
@@ -118,9 +120,9 @@ Em **Meu Perfil → Configurações da conta → Privacidade e consentimentos** 
 
 | Consentimento | Libera | Com quem é compartilhado | Se desligar |
 |---|---|---|---|
-| **Dados de saúde** | Diário, tratamentos e calendário | Ninguém (servidores do OncoMente) | As áreas ficam bloqueadas; o que já foi registrado continua guardado |
+| **Dados de saúde** | Diário, tratamentos e calendário | Ninguém (servidores do OncoMente) | As áreas ficam bloqueadas e os lembretes param; o que já foi registrado continua guardado |
 | **Mascote com IA** | Conversa com o mascote | Groq (servidores fora do Brasil) | A conversa fica indisponível |
-| **Notificações** | Lembretes de tratamento e mensagens de apoio | Ninguém (geradas no aparelho) | Os lembretes já agendados são cancelados. Ao religar, só os tratamentos cadastrados depois ganham lembretes |
+| **Notificações** | Lembretes de tratamento e mensagens de apoio | Ninguém (geradas no aparelho) | Os lembretes já agendados são cancelados. Ao religar, todos os tratamentos em andamento voltam a ter lembretes |
 
 - Cada chave explica **o que** é tratado, **para quê**, **com quem** e **o que acontece se recusar**.
 - Ao abrir uma área bloqueada, o app mostra o motivo e o botão **Ver detalhes e decidir**.

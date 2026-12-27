@@ -49,7 +49,7 @@
 | RF-P03 | Busca no servidor por termo, data e humor | Implementado só no backend | `GET /daily-logs/search` |
 | RF-P04 | Relatório emocional em PDF por período | Implementado só no backend | `GET /daily-logs/report/pdf` (2 req/min) |
 | RF-P05 | Tratamentos: cadastrar, listar, editar e excluir (medicamento, frequência, horário, término, médico, hospital) | Implementado | `PersonalArea/Treatment/*`; `/personal/treatments` |
-| RF-P06 | Lembretes locais de medicação e de fim de tratamento | Implementado | `services/notificationService.ts` |
+| RF-P06 | Lembretes locais de medicação e de fim de tratamento, que acompanham edição, término, exclusão e logout | Implementado | `services/reminderPlan.ts`; `services/reminderService.ts`; `hooks/useReminderSync.ts` |
 | RF-P07 | Calendário com dias de tratamento, campanha de conscientização do mês e eventos do dia | Implementado | `PersonalArea/Calendar` |
 | RF-P08 | Histórico de notificações e preferência de notificações | Implementado | `PersonalArea/Notifications` |
 | RF-P09 | Orientações sobre discriminação e canais de denúncia | Implementado (informativo) | `PersonalArea/ReportsArea` |
@@ -76,7 +76,7 @@
 | RF-L04 | Tela "Privacidade e consentimentos" com o quê/para quê/com quem/se recusar | Implementado | `AccountConfigurations/Privacy`; `constants/consents.ts` |
 | RF-L05 | Bloqueio explicativo nas áreas sem consentimento | Implementado | `components/auth/ConsentGate.tsx` (diário, tratamentos, calendário, mascote) |
 | RF-L06 | Revogar não apaga dados; só bloqueia | Implementado | `consent.service.ts` |
-| RF-L07 | Revogar Notificações cancela lembretes agendados; sem consentimento não agenda | Implementado | `notificationService.ts` (`canNotify`); `Privacy/index.tsx` |
+| RF-L07 | Revogar Notificações ou Dados de saúde cancela os lembretes; permitir de novo reagenda os tratamentos em andamento | Implementado | `reminderService.ts` (`syncReminders`); `Privacy/index.tsx` |
 
 ### 1.7 Administração (painel web `apps/web`, somente ADMIN)
 

@@ -9,6 +9,7 @@ import { PhoneInput } from '@/src/components/ui/Inputs/PhoneInput';
 import { Colors } from '@/src/constants/Colors';
 import { globalStyles } from '@/src/styles/global';
 import treatmentService from '@/src/services/treatmentService';
+import { syncReminders } from '@/src/services/reminderService';
 import { withConsent } from '@/src/components/auth/ConsentGate';
 
 const FREQUENCIAS = [
@@ -69,6 +70,7 @@ function EditTreatment() {
                 contatoMedico: contatoMedico || undefined,
                 nomeHospital: nomeHospital || undefined,
               });
+              await syncReminders({ askPermission: true });
               toastService.success('Ciclo de tratamento atualizado!');
               router.back();
             } catch {

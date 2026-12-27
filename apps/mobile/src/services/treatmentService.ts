@@ -7,7 +7,6 @@ export type { Treatment } from './treatmentStorage';
 const LOCAL_IDS_KEY = 'oncomente-treatment-local-ids';
 
 interface LocalTreatmentIds {
-  notificationIds?: string[];
   calendarEventId?: string;
 }
 
@@ -49,7 +48,6 @@ function apiToLocal(item: any, localIds?: LocalTreatmentIds): Treatment {
     nomeMedico: item.doctorName,
     contatoMedico: item.doctorContact,
     nomeHospital: item.hospitalName,
-    notificationIds: localIds?.notificationIds,
     calendarEventId: localIds?.calendarEventId,
   };
 }
@@ -95,10 +93,6 @@ const treatmentService = {
   async remove(id: string): Promise<void> {
     await api.delete(`/personal/treatments/${id}`);
     await removeLocalIds(id);
-  },
-
-  async setNotificationIds(id: string, notificationIds: string[]): Promise<void> {
-    await setLocalIds(id, { notificationIds });
   },
 };
 

@@ -9,28 +9,20 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
-import * as Notifications from 'expo-notifications';
 import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/src/constants/Colors';
 import {
-  requestPermissions,
   getNotificationHistory,
   markAsRead,
   markAllAsRead,
   type NotificationRecord,
 } from '@/src/services/notificationService';
+import { getUpcomingReminders, syncReminders, type UpcomingReminder } from '@/src/services/reminderService';
 import { toastService } from '@/src/services/toastService';
 import { useAuthStore } from '@/src/store/useAuthStore';
 import { useConsentStore } from '@/src/store/useConsentStore';
 
 const CONSENT_KEY = 'oncomente:notifications:consent';
-
-interface ScheduledItem {
-  id: string;
-  title: string;
-  body: string;
-  nextTrigger: string;
-}
 
 function formatDate(isoString: string) {
   const date = new Date(isoString);
@@ -64,7 +56,7 @@ function NotificationCard({
   );
 }
 
-function ScheduledCard({ item }: { item: ScheduledItem }) {
+function ScheduledCard({ item }: { item: UpcomingReminder }) {
   return (
     <View style={[styles.card, styles.scheduledCard]}>
       <View style={styles.cardHeader}>
@@ -72,7 +64,7 @@ function ScheduledCard({ item }: { item: ScheduledItem }) {
           <Feather name="clock" size={12} color={Colors.purpleSecondary} />
           <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
         </View>
-        <Text style={styles.cardDate}>{item.nextTrigger}</Text>
+        <Text style={styles.cardDate}>{formatNext(item)}</Text>
       </View>
       <Text style={styles.cardBody}>{item.body}</Text>
     </View>
@@ -120,22 +112,12 @@ export default function NotificationsScreen() {
   const [loading, setLoading] = useState(true);
   const [consentGiven, setConsentGiven] = useState(false);
   const [history, setHistory] = useState<NotificationRecord[]>([]);
-  const [scheduled, setScheduled] = useState<ScheduledItem[]>([]);
+  const [scheduled, setScheduled] = useState<UpcomingReminder[]>([]);
 
   const loadData = useCallback(async () => {
-    const [hist, sched] = await Promise.all([
-      getNotificationHistory(),
-      Notifications.getAllScheduledNotificationsAsync(),
-    ]);
+    const [hist, upcoming] = await Promise.all([getNotificationHistory(), getUpcomingReminders()]);
     setHistory(hist);
-
-    const scheduledItems: ScheduledItem[] = sched.map((n) => ({
-      id: n.identifier,
-      title: (n.content.title as string) ?? 'OncoMente',
-      body: (n.content.body as string) ?? '',
-      nextTrigger: formatTrigger(n.trigger),
-    }));
-    setScheduled(scheduledItems);
+    setScheduled(upcoming);
   }, []);
 
   useFocusEffect(
@@ -160,7 +142,8 @@ export default function NotificationsScreen() {
       toastService.error('Não foi possível registrar seu consentimento. Tente novamente.');
       return;
     }
-    await requestPermissions();
+    // Tratamentos cadastrados antes do consentimento também passam a ter lembrete.
+    await syncReminders({ askPermission: true });
     await AsyncStorage.setItem(CONSENT_KEY, 'true');
     setConsentGiven(true);
     await loadData();
@@ -244,18 +227,9 @@ export default function NotificationsScreen() {
   );
 }
 
-function formatTrigger(trigger: Notifications.NotificationTrigger | null): string {
-  if (!trigger) return '—';
-  const t = trigger as Record<string, unknown>;
-  if (typeof t['hour'] === 'number' && typeof t['minute'] === 'number') {
-    return `Diário ${String(t['hour']).padStart(2, '0')}:${String(t['minute']).padStart(2, '0')}`;
-  }
-  if (t['dateComponents'] && typeof t['dateComponents'] === 'object') {
-    const dc = t['dateComponents'] as Record<string, number>;
-    if (dc['hour'] !== undefined)
-      return `Diário ${String(dc['hour']).padStart(2, '0')}:${String(dc['minute'] ?? 0).padStart(2, '0')}`;
-  }
-  return 'Agendada';
+function formatNext({ at, time }: UpcomingReminder): string {
+  if (at) return formatDate(at.toISOString());
+  return time ? `Diário ${time}` : 'Agendada';
 }
 
 const styles = StyleSheet.create({
