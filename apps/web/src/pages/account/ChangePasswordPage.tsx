@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Formik } from 'formik'
 import * as Yup from 'yup'
 import { Button, FocusFirstError, LiveRegion, Panel, TextField } from '@/components/ui'
+import { newPasswordSchema, PASSWORD_HINT } from '@/features/auth/password'
 import { PageHeader } from '@/layouts/PageHeader'
 import { paths } from '@/routes/paths'
 import { authService } from '@/services/auth'
@@ -24,10 +25,10 @@ export default function ChangePasswordPage() {
           initialValues={{ currentPassword: '', newPassword: '', confirm: '' }}
           validationSchema={Yup.object({
             currentPassword: Yup.string().required('Informe a senha atual.'),
-            newPassword: Yup.string()
-              .required('Informe a nova senha.')
-              .min(6, 'Use pelo menos 6 caracteres.')
-              .notOneOf([Yup.ref('currentPassword')], 'A nova senha precisa ser diferente da atual.'),
+            newPassword: newPasswordSchema().notOneOf(
+              [Yup.ref('currentPassword')],
+              'A nova senha precisa ser diferente da atual.',
+            ),
             confirm: Yup.string()
               .required('Repita a nova senha.')
               .oneOf([Yup.ref('newPassword')], 'As senhas não conferem.'),
@@ -63,7 +64,7 @@ export default function ChangePasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 revealable
-                hint="Mínimo de 6 caracteres. Você será desconectado de todos os dispositivos."
+                hint={`${PASSWORD_HINT} Você será desconectado de todos os dispositivos.`}
                 value={values.newPassword}
                 onChange={handleChange}
                 onBlur={handleBlur}

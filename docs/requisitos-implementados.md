@@ -108,6 +108,7 @@
 | RNF-11 Produção | Em produção: CORS restrito, Swagger desligado, `JWT_SECRET` forte obrigatório, seed bloqueado. | `main.ts`; `prisma/seed.ts` |
 | RNF-12 Emergência | O botão de emergência funciona sem login e sem consentimento, e não depende do servidor (abre o discador do aparelho). | `EmergencyContacts.tsx` |
 | RNF-13 Acessibilidade | Rótulos de acessibilidade, alvos de toque e contraste revisados nos componentes do design system. | `docs/release/05-wcag-padronizacao.md` |
+| RNF-14 Senha | Senha nova tem no mínimo 6 caracteres, com maiúscula, minúscula, número e símbolo. Após 5 falhas de login para o mesmo e-mail, o acesso fica bloqueado por 15 minutos ou até a redefinição da senha. | `auth/password-policy.ts`; `auth/login-attempts.service.ts`; `login-lockout.e2e-spec.ts` |
 
 ---
 

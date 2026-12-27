@@ -20,12 +20,13 @@ Resultado: abre a tela **Início**, com atalhos para Conteúdo, Usuários, Priva
 
 Se algo der errado:
 - “E-mail ou senha incorretos.”: confira os dados; depois de 5 tentativas em 1 minuto aparece “Muitas tentativas. Aguarde um minuto.”
+- “Acesso bloqueado por 15 minutos…”: foram 5 senhas erradas para o mesmo e-mail. Espere ou use **Esqueci minha senha**, que libera o acesso na hora.
 - “Acesso restrito a administradores.”: a conta é de paciente ou cuidador; peça acesso à equipe responsável.
 - “Conta suspensa.”: a conta está suspensa; fale com outro administrador.
 
 ### Esqueci minha senha
 1. Na tela de entrada, clique em **Esqueci minha senha** e informe o e-mail.
-2. Copie o **código recebido por e-mail** e defina a nova senha (mínimo de 6 caracteres).
+2. Copie o **código recebido por e-mail** e defina a nova senha (mínimo de 6 caracteres, com maiúscula, minúscula, número e símbolo).
 
 Resultado: todas as sessões abertas são encerradas; entre de novo com a nova senha.
 

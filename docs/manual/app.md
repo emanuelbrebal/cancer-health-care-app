@@ -22,11 +22,11 @@ O **botão de emergência** (SOS) fica fixo em todas as telas da aba **Saúde Me
 
 ### 1.2 Criar conta
 1. Toque em **Meu Perfil** ou **Mascote** e escolha **Criar conta grátis**.
-2. Informe nome, e-mail e senha e escolha o **tipo de conta**: Paciente ou Cuidador.
+2. Informe nome, e-mail e senha e escolha o **tipo de conta**: Paciente ou Cuidador. A senha tem no mínimo 6 caracteres, com maiúscula, minúscula, número e símbolo.
 3. Toque em **Cadastrar**. A conta nasce com **todos os consentimentos desligados** (veja a seção 5).
 
 ### 1.3 Entrar e permanecer conectado
-- Entre com e-mail e senha.
+- Entre com e-mail e senha. Depois de 5 senhas erradas, o acesso fica bloqueado por 15 minutos; redefinir a senha libera na hora.
 - Você continua conectado enquanto usar o app pelo menos uma vez a cada **7 dias**. Depois de 7 dias sem uso, o app pede login de novo.
 - **Esqueci a senha:** na tela de login, toque em **Esqueci minha senha**, informe o e-mail e use o **código** recebido para criar uma senha nova. Trocar ou redefinir a senha encerra a sessão em todos os aparelhos.
 

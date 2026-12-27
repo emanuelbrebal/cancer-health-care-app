@@ -4,6 +4,7 @@ import { Formik } from 'formik'
 import * as Yup from 'yup'
 import { KeyRound, LockKeyhole } from 'lucide-react'
 import { Button, FocusFirstError, LiveRegion, TextField } from '@/components/ui'
+import { newPasswordSchema, PASSWORD_HINT } from '@/features/auth/password'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { paths } from '@/routes/paths'
 import { authService } from '@/services/auth'
@@ -34,7 +35,7 @@ export default function ResetPasswordPage() {
           initialValues={{ token: params.get('token') ?? '', newPassword: '', confirm: '' }}
           validationSchema={Yup.object({
             token: Yup.string().trim().required('Cole o código recebido por e-mail.'),
-            newPassword: Yup.string().required('Informe a nova senha.').min(6, 'Use pelo menos 6 caracteres.'),
+            newPassword: newPasswordSchema(),
             confirm: Yup.string()
               .required('Repita a nova senha.')
               .oneOf([Yup.ref('newPassword')], 'As senhas não conferem.'),
@@ -69,6 +70,7 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 icon={LockKeyhole}
                 revealable
+                hint={PASSWORD_HINT}
                 value={values.newPassword}
                 onChange={handleChange}
                 onBlur={handleBlur}

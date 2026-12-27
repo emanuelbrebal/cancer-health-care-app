@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { authService } from '@/src/services/auth';
 import { useAuthStore } from '@/src/store/useAuthStore';
+import { passwordError } from '@/src/utils/password';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,7 +30,7 @@ export default function RegisterScreen() {
     if (!email.trim()) next.email = 'O e-mail é obrigatório.';
     else if (!EMAIL_REGEX.test(email)) next.email = 'Formato de e-mail inválido.';
     if (!password) next.password = 'A senha é obrigatória.';
-    else if (password.length < 6) next.password = 'A senha deve ter no mínimo 6 caracteres.';
+    else if (passwordError(password)) next.password = passwordError(password);
     if (!confirmPassword) next.confirmPassword = 'Confirme sua senha.';
     else if (password !== confirmPassword) next.confirmPassword = 'As senhas não coincidem.';
     setErrors(next);

@@ -4,6 +4,7 @@ import { ButtonPrimary } from '@/src/components/ui/Buttons/ButtonPrimary';
 import { CancelButton } from '@/src/components/ui/Buttons/CancelButton';
 import { globalStyles } from '@/src/styles/global';
 import { authService } from '@/src/services/auth';
+import { passwordError } from '@/src/utils/password';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -28,8 +29,9 @@ export default function RecoverPassword() {
       setError('Informe a nova senha.');
       return;
     }
-    if (password.length < 6) {
-      setError('A senha deve ter no mínimo 6 caracteres.');
+    const weak = passwordError(password);
+    if (weak) {
+      setError(weak);
       return;
     }
     if (password !== confirmPassword) {
