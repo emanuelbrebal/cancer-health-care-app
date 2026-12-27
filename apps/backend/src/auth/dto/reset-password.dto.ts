@@ -1,10 +1,10 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsString } from 'class-validator';
+import { IsStrongPassword } from '../password-policy';
 
 export class ResetPasswordDto {
   @IsString()
   token: string;
 
-  @IsString()
-  @MinLength(6, { message: 'A nova senha deve ter no mínimo 6 caracteres' })
+  @IsStrongPassword()
   newPassword: string;
 }
