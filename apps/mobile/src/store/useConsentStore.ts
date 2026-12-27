@@ -27,6 +27,8 @@ const DENIED: Record<ConsentPurpose, boolean> = {
 const toMap = (rows: ConsentRow[]) =>
   rows.reduce((acc, row) => ({ ...acc, [row.purpose]: row.granted }), { ...DENIED });
 
+let inFlight: { userId: string; promise: Promise<void> } | null = null;
+
 // Não persistido: o servidor é a fonte da verdade e o estado é recarregado por usuário.
 export const useConsentStore = create<ConsentState>((set, get) => ({
   ownerId: null,
@@ -35,15 +37,23 @@ export const useConsentStore = create<ConsentState>((set, get) => ({
 
   load: async (userId, force = false) => {
     const { ownerId, status } = get();
-    if (!force && ownerId === userId && (status === 'ready' || status === 'loading')) return;
+    if (!force && ownerId === userId && status === 'ready') return;
+    // Quem chega durante a busca espera a mesma resposta, em vez de seguir com tudo negado.
+    if (!force && inFlight?.userId === userId) return inFlight.promise;
 
     set({ ownerId: userId, status: 'loading', granted: { ...DENIED } });
-    try {
-      const { data } = await api.get<ConsentRow[]>('/consents');
-      if (get().ownerId === userId) set({ status: 'ready', granted: toMap(data) });
-    } catch {
-      if (get().ownerId === userId) set({ status: 'error' });
-    }
+    const request = async () => {
+      try {
+        const { data } = await api.get<ConsentRow[]>('/consents');
+        if (get().ownerId === userId) set({ status: 'ready', granted: toMap(data) });
+      } catch {
+        if (get().ownerId === userId) set({ status: 'error' });
+      }
+    };
+    const current = { userId, promise: request() };
+    inFlight = current;
+    await current.promise;
+    if (inFlight === current) inFlight = null;
   },
 
   setConsent: async (purpose, granted) => {
