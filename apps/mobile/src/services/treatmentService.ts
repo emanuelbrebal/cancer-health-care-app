@@ -53,8 +53,8 @@ function apiToLocal(item: any, localIds?: LocalTreatmentIds): Treatment {
 }
 
 const treatmentService = {
-  async getAll(): Promise<Treatment[]> {
-    const { data } = await api.get('/personal/treatments');
+  async getAll({ background = false } = {}): Promise<Treatment[]> {
+    const { data } = await api.get('/personal/treatments', { background });
     const stored = await getLocalIds();
     return (data as any[]).map((item) => apiToLocal(item, stored[item.id]));
   },

@@ -114,13 +114,13 @@ export async function cancelExpiredReminders(): Promise<void> {
 // Refaz os lembretes a partir dos tratamentos do servidor. Chamado ao abrir o app, ao voltar
 // para ele e depois de mudar um tratamento ou um consentimento. Nunca lança: sem rede, os
 // avisos atuais continuam valendo e a próxima abertura do app tenta de novo.
-export async function syncReminders({ askPermission = false } = {}): Promise<void> {
+export async function syncReminders({ askPermission = false, background = false } = {}): Promise<void> {
   const userId = useAuthStore.getState().user?.id;
   if (!supported || !userId) return;
   const request = ++lastRequest;
 
   try {
-    await useConsentStore.getState().load(userId);
+    await useConsentStore.getState().load(userId, false, background);
     const { status, granted } = useConsentStore.getState();
     if (status !== 'ready') return await applyInOrder(request, cancelExpired);
     if (!granted.HEALTH_DATA || !granted.NOTIFICATIONS) {
@@ -130,7 +130,7 @@ export async function syncReminders({ askPermission = false } = {}): Promise<voi
 
     let treatments: Treatment[];
     try {
-      treatments = await treatmentService.getAll();
+      treatments = await treatmentService.getAll({ background });
     } catch (error: any) {
       // Consentimento revogado em outro aparelho.
       const revoked = error?.response?.data?.code === 'CONSENT_REQUIRED';

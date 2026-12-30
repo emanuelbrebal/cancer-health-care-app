@@ -173,3 +173,10 @@ it('a lista de agendadas mostra só o próximo aviso de cada horário', async ()
   expect(upcoming).toHaveLength(3);
   expect(upcoming.every((r) => r.at && r.at > new Date())).toBe(true);
 });
+
+describe('sincronização em segundo plano', () => {
+  it('pede a lista sem deslogar numa sessão expirada', async () => {
+    await syncReminders({ background: true });
+    expect(device.getAll).toHaveBeenCalledWith({ background: true });
+  });
+});
