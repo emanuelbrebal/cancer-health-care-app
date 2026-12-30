@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { addDays, diffInDays, parseDateKey, toLocalDateKey, todayLocal } from '@/src/utils/localDate';
+import { addDays, diffInDays, parseDateKey, toLocalDateKey, todayLocal } from '../utils/localDate';
 
 const STORAGE_KEY = 'oncomente-treatments';
 
