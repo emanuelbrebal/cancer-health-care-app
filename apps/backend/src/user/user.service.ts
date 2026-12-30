@@ -223,6 +223,7 @@ export class UsersService {
       this.prisma.patientSupportLog.deleteMany({
         where: { userId: { in: [user.id, userRef] } },
       }),
+      this.prisma.mascotDailyUsage.deleteMany({ where: { userRef } }),
       this.prisma.dailyLogAudit.updateMany({
         where: { userId: user.id },
         data: { userId: userRef },

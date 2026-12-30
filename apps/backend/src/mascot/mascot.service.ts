@@ -1,4 +1,6 @@
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -16,6 +18,17 @@ interface UserProfile {
   role: string;
   birthday: Date | null;
 }
+
+export const MASCOT_DAILY_LIMIT = 30;
+// Trocas (pergunta + resposta) guardadas por conta e quantas vão para a IA.
+const MASCOT_MEMORY_SIZE = 20;
+const MASCOT_CONTEXT_SIZE = 4;
+
+// O "dia" do limite é o de Maceió, não o UTC.
+const today = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Maceio' }).format(
+    new Date(),
+  );
 
 @Injectable()
 export class MascotService {
@@ -85,7 +98,7 @@ export class MascotService {
   ];
 
   private readonly EMERGENCY_RESPONSE =
-    'Sinto muito que esteja passando por isso. Acesse Área de Saúde Mental > Botão do Pânico, ligue 188 (CVV) ou 192 (SAMU). Você não está sozinho.';
+    'Sinto muito que esteja passando por isso. Na aba Saúde Mental, abra Contatos de emergência, ou ligue 188 (CVV) ou 192 (SAMU). Você não está sozinho.';
 
   private readonly NO_INFO_FALLBACK = 'Não tenho essa informação.';
   private readonly OFF_TOPIC_FALLBACK =
@@ -162,9 +175,33 @@ export class MascotService {
       treatmentData: context.treatments,
       calendarData: context.emotionSummary,
     };
+    const userRef = pseudonymize(userId);
+    const day = today();
+    const used = await this.getUsage(userRef, day);
+
+    // Emergência responde mesmo com o limite estourado e não conta.
     if (this.isEmergency(data.userQuestion)) {
-      await this.logInteraction(userId, data, this.EMERGENCY_RESPONSE);
-      return { response: this.EMERGENCY_RESPONSE };
+      await this.saveToMemory(
+        userRef,
+        data.userQuestion,
+        this.EMERGENCY_RESPONSE,
+      );
+      return {
+        response: this.EMERGENCY_RESPONSE,
+        remaining: Math.max(MASCOT_DAILY_LIMIT - used, 0),
+        emergency: true,
+      };
+    }
+
+    if (used >= MASCOT_DAILY_LIMIT) {
+      throw new HttpException(
+        {
+          statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          code: 'DAILY_LIMIT_REACHED',
+          message: 'Limite diário de mensagens atingido.',
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     if (!this.openai) {
@@ -182,10 +219,12 @@ export class MascotService {
 
       const { systemMessage, userMessage } = this.buildMessages(data, profile);
 
-      const historyMessages = (data.history ?? []).map((h) => ({
-        role: h.role,
-        content: h.content,
-      }));
+      // A memória vem do servidor; o histórico enviado pelo app é ignorado.
+      const memory = await this.getMemory(userRef, MASCOT_CONTEXT_SIZE);
+      const historyMessages = memory.flatMap((m) => [
+        { role: 'user' as const, content: m.prompt },
+        { role: 'assistant' as const, content: m.response },
+      ]);
 
       const completion = await this.openai.chat.completions.create({
         messages: [
@@ -203,11 +242,18 @@ export class MascotService {
       const validated = this.validateResponse(raw);
       const response = validated ?? this.pickFallback(data.userQuestion);
 
-      this.logInteraction(userId, data, response).catch((err) =>
-        this.logger.error(`Falha ao registrar log: ${(err as Error).message}`),
-      );
+      await this.saveToMemory(userRef, data.userQuestion, response);
+      const { count } = await this.prisma.mascotDailyUsage.upsert({
+        where: { userRef_day: { userRef, day } },
+        create: { userRef, day, count: 1 },
+        update: { count: { increment: 1 } },
+      });
 
-      return { response };
+      return {
+        response,
+        remaining: Math.max(MASCOT_DAILY_LIMIT - count, 0),
+        emergency: false,
+      };
     } catch (error) {
       this.logger.error(`Erro na IA: ${(error as Error).message}`);
       throw new InternalServerErrorException(
@@ -388,18 +434,65 @@ export class MascotService {
     );
   }
 
-  private async logInteraction(
-    userId: string,
-    data: AskAiDto,
+  async getHistory(userId: string) {
+    const userRef = pseudonymize(userId);
+    const [messages, used] = await Promise.all([
+      this.getMemory(userRef, MASCOT_MEMORY_SIZE),
+      this.getUsage(userRef, today()),
+    ]);
+    return { messages, remaining: Math.max(MASCOT_DAILY_LIMIT - used, 0) };
+  }
+
+  // Apaga a conversa; o contador do dia fica.
+  async clearHistory(userId: string) {
+    await this.prisma.patientSupportLog.deleteMany({
+      where: { userId: { in: [userId, pseudonymize(userId)] } },
+    });
+  }
+
+  private async getUsage(userRef: string, day: string) {
+    const usage = await this.prisma.mascotDailyUsage.findUnique({
+      where: { userRef_day: { userRef, day } },
+    });
+    return usage?.count ?? 0;
+  }
+
+  /** Últimas trocas, da mais antiga para a mais nova. */
+  private async getMemory(userRef: string, take: number) {
+    const rows = await this.prisma.patientSupportLog.findMany({
+      where: { userId: userRef },
+      orderBy: { createdAt: 'desc' },
+      take,
+      select: { id: true, prompt: true, response: true },
+    });
+    return rows.reverse();
+  }
+
+  // Só pergunta e resposta: o contexto de saúde não é gravado. Falha aqui não derruba a resposta.
+  private async saveToMemory(
+    userRef: string,
+    prompt: string,
     response: string,
   ) {
-    return this.prisma.patientSupportLog.create({
-      data: {
-        userId: pseudonymize(userId),
-        prompt: data.userQuestion ?? '',
-        response: response ?? '',
-        context: { treatment: data.treatmentData, calendar: data.calendarData },
-      },
-    });
+    try {
+      await this.prisma.patientSupportLog.create({
+        data: { userId: userRef, prompt, response, context: {} },
+      });
+      const old = await this.prisma.patientSupportLog.findMany({
+        where: { userId: userRef },
+        orderBy: { createdAt: 'desc' },
+        skip: MASCOT_MEMORY_SIZE,
+        select: { id: true },
+      });
+      if (old.length) {
+        await this.prisma.patientSupportLog.deleteMany({
+          where: { id: { in: old.map((r) => r.id) } },
+        });
+      }
+    } catch (error) {
+      this.logger.error(
+        `Falha ao guardar a conversa: ${(error as Error).message}`,
+      );
+    }
   }
 }

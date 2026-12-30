@@ -25,6 +25,7 @@ describe('UsersService — ciclo de vida da conta', () => {
         delete: jest.fn().mockResolvedValue(user),
       },
       patientSupportLog: { deleteMany: jest.fn().mockResolvedValue({}) },
+      mascotDailyUsage: { deleteMany: jest.fn().mockResolvedValue({}) },
       dailyLogAudit: { updateMany: jest.fn().mockResolvedValue({}) },
       userDeletionLog: { create: jest.fn().mockResolvedValue({}) },
     };
