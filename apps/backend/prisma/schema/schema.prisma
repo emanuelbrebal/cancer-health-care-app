@@ -300,6 +300,18 @@ model PatientSupportLog {
   response  String
   context   Json
   createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Contador do limite diário: sem conteúdo, sobrevive a "apagar conversa".
+model MascotDailyUsage {
+  userRef String
+  day     String
+  count   Int    @default(0)
+
+  @@id([userRef, day])
+  @@map("mascot_daily_usage")
 }
 
 // ==============================
