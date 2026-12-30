@@ -13,7 +13,7 @@ interface ConsentState {
   ownerId: string | null;
   status: Status;
   granted: Record<ConsentPurpose, boolean>;
-  load: (userId: string, force?: boolean) => Promise<void>;
+  load: (userId: string, force?: boolean, background?: boolean) => Promise<void>;
   setConsent: (purpose: ConsentPurpose, granted: boolean) => Promise<void>;
 }
 
@@ -35,7 +35,7 @@ export const useConsentStore = create<ConsentState>((set, get) => ({
   status: 'idle',
   granted: { ...DENIED },
 
-  load: async (userId, force = false) => {
+  load: async (userId, force = false, background = false) => {
     const { ownerId, status } = get();
     if (!force && ownerId === userId && status === 'ready') return;
     // Quem chega durante a busca espera a mesma resposta, em vez de seguir com tudo negado.
@@ -44,7 +44,7 @@ export const useConsentStore = create<ConsentState>((set, get) => ({
     set({ ownerId: userId, status: 'loading', granted: { ...DENIED } });
     const request = async () => {
       try {
-        const { data } = await api.get<ConsentRow[]>('/consents');
+        const { data } = await api.get<ConsentRow[]>('/consents', { background });
         if (get().ownerId === userId) set({ status: 'ready', granted: toMap(data) });
       } catch {
         if (get().ownerId === userId) set({ status: 'error' });

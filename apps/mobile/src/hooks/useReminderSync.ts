@@ -13,9 +13,10 @@ export function useReminderSync() {
       cancelExpiredReminders().catch(() => {});
       return;
     }
-    syncReminders();
+    // Sync automático: não pode tirar o paciente da tela (o botão de emergência fica acessível).
+    syncReminders({ background: true });
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') syncReminders();
+      if (state === 'active') syncReminders({ background: true });
     });
     return () => subscription.remove();
   }, [userId]);

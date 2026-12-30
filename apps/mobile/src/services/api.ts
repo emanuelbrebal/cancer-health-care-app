@@ -4,6 +4,13 @@ import { useAuthStore } from '../store/useAuthStore';
 import { resolveApiBaseUrl } from './resolveApiBaseUrl';
 import { refreshSession } from './session';
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Requisição automática: com a sessão expirada, falha sem deslogar nem redirecionar. */
+    background?: boolean;
+  }
+}
+
 const api = axios.create({
   baseURL: resolveApiBaseUrl(),
 });
@@ -35,14 +42,14 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
     if (config._retried) {
-      endSession();
+      if (!config.background) endSession();
       return Promise.reject(error);
     }
 
     const result = await refreshSession();
     if (result.status === 'offline') return Promise.reject(error);
     if (result.status === 'expired') {
-      endSession();
+      if (!config.background) endSession();
       return Promise.reject(error);
     }
 
