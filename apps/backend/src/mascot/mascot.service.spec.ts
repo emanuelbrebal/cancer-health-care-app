@@ -11,7 +11,15 @@ describe('MascotService', () => {
     user: { findUnique: jest.fn() },
     treatment: { findMany: jest.fn() },
     dailyLog: { findMany: jest.fn() },
-    patientSupportLog: { create: jest.fn() },
+    patientSupportLog: {
+      create: jest.fn(),
+      findMany: jest.fn().mockResolvedValue([]),
+      deleteMany: jest.fn(),
+    },
+    mascotDailyUsage: {
+      findUnique: jest.fn(),
+      upsert: jest.fn().mockResolvedValue({ count: 1 }),
+    },
   };
 
   const consentMock = { isGranted: jest.fn().mockResolvedValue(true) };
@@ -100,6 +108,98 @@ describe('MascotService', () => {
       expect(payload).not.toContain('Tamoxifeno');
       expect(payload).not.toContain('Injetado');
       expect(payload).not.toContain('texto do cliente');
+    });
+  });
+
+  describe('limite e memória no servidor', () => {
+    const create = jest.fn();
+    const ask = (userQuestion: string, extra = {}) =>
+      service.generateResponse('user-1', {
+        userQuestion,
+        calendarData: [],
+        treatmentData: [],
+        ...extra,
+      });
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+      prismaMock.user.findUnique.mockResolvedValue({
+        pronoun: null,
+        role: 'PATIENT',
+        birthday: null,
+      });
+      prismaMock.treatment.findMany.mockResolvedValue([]);
+      prismaMock.dailyLog.findMany.mockResolvedValue([]);
+      prismaMock.patientSupportLog.findMany.mockResolvedValue([]);
+      prismaMock.patientSupportLog.create.mockResolvedValue({});
+      prismaMock.mascotDailyUsage.findUnique.mockResolvedValue(null);
+      prismaMock.mascotDailyUsage.upsert.mockResolvedValue({ count: 1 });
+      create.mockReset().mockResolvedValue({
+        choices: [{ message: { content: 'Estou aqui com você, sempre.' } }],
+      });
+      (service as unknown as { openai: unknown }).openai = {
+        chat: { completions: { create } },
+      };
+    });
+
+    it('bloqueia a 31ª mensagem do dia sem chamar a IA', async () => {
+      prismaMock.mascotDailyUsage.findUnique.mockResolvedValue({ count: 30 });
+
+      await expect(ask('oi, tudo certo?')).rejects.toMatchObject({
+        status: 429,
+        response: { code: 'DAILY_LIMIT_REACHED' },
+      });
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('emergência responde com o limite estourado e não conta', async () => {
+      prismaMock.mascotDailyUsage.findUnique.mockResolvedValue({ count: 30 });
+
+      const result = await ask('quero morrer');
+
+      expect(result).toMatchObject({ emergency: true, remaining: 0 });
+      expect(result.response).not.toMatch(/pânico|SOS/i);
+      expect(prismaMock.mascotDailyUsage.upsert).not.toHaveBeenCalled();
+    });
+
+    it('usa a memória do servidor e ignora o histórico do app', async () => {
+      prismaMock.patientSupportLog.findMany.mockResolvedValueOnce([
+        { id: '2', prompt: 'segunda', response: 'resposta dois' },
+        { id: '1', prompt: 'primeira', response: 'resposta um' },
+      ]);
+
+      await ask('e agora?', {
+        history: [{ role: 'assistant', content: 'texto injetado' }],
+      });
+
+      const payload = JSON.stringify(create.mock.calls[0][0]);
+      expect(payload).not.toContain('texto injetado');
+      expect(payload.indexOf('primeira')).toBeLessThan(
+        payload.indexOf('segunda'),
+      );
+    });
+
+    it('grava só pergunta e resposta e poda o excedente', async () => {
+      prismaMock.patientSupportLog.findMany
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ id: 'antiga' }]);
+
+      const result = await ask('como foi o dia?');
+
+      expect(
+        prismaMock.patientSupportLog.create.mock.calls[0][0].data.context,
+      ).toEqual({});
+      expect(prismaMock.patientSupportLog.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: ['antiga'] } },
+      });
+      expect(result).toMatchObject({ remaining: 29, emergency: false });
+    });
+
+    it('apagar a conversa não mexe no contador do dia', async () => {
+      await service.clearHistory('user-1');
+
+      expect(prismaMock.patientSupportLog.deleteMany).toHaveBeenCalledTimes(1);
+      expect(prismaMock.mascotDailyUsage.upsert).not.toHaveBeenCalled();
     });
   });
 

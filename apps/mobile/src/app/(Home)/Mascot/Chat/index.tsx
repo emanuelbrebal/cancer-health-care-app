@@ -12,8 +12,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { Feather } from '@expo/vector-icons';
 import { Avatar } from '@/src/components/ui/Images/Avatar';
-import api from '@/src/services/api';
-import mascotService, { MascotContext } from '@/src/services/mascotService';
+import mascotService from '@/src/services/mascotService';
 import { toastService } from '@/src/services/toastService';
 import { Button } from '@/src/components/ds/Button';
 import { ConfirmDialog } from '@/src/components/ds/ConfirmDialog';
@@ -21,11 +20,8 @@ import { useUxDebugStore } from '@/src/store/useUxDebugStore';
 import { color, iconSize, layout, radius, space, touch, typography } from '@/src/constants/tokens';
 import { withConsent } from '@/src/components/auth/ConsentGate';
 
-const DAILY_LIMIT = 30;
-const CHAT_LIMIT_KEY = 'oncomente:chat-daily-limit';
-const CHAT_HISTORY_KEY = 'oncomente:chat-history';
-const MAX_HISTORY = 20;
-const HISTORY_CONTEXT_SIZE = 8;
+// Chaves de versões antigas, apagadas ao abrir o chat.
+const LEGACY_KEYS = ['oncomente:chat-daily-limit', 'oncomente:chat-history'];
 
 // Atalhos para quem não sabe por onde começar (estado vazio).
 const SUGGESTIONS = [
@@ -52,26 +48,6 @@ interface IMessage {
   failed?: boolean;
 }
 
-interface ChatLimitRecord {
-  date: string;
-  count: number;
-}
-
-async function getTodayCount(): Promise<number> {
-  const raw = await AsyncStorage.getItem(CHAT_LIMIT_KEY);
-  if (!raw) return 0;
-  const record: ChatLimitRecord = JSON.parse(raw);
-  const today = new Date().toISOString().slice(0, 10);
-  return record.date === today ? record.count : 0;
-}
-
-async function incrementTodayCount(): Promise<number> {
-  const today = new Date().toISOString().slice(0, 10);
-  const count = (await getTodayCount()) + 1;
-  await AsyncStorage.setItem(CHAT_LIMIT_KEY, JSON.stringify({ date: today, count }));
-  return count;
-}
-
 function MascotChat() {
   const headerHeight = useHeaderHeight();
   const forced = useUxDebugStore((s) => s.forced);
@@ -79,36 +55,29 @@ function MascotChat() {
   const [messages, setMessages] = useState<IMessage[]>([WELCOME_MESSAGE]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(false);
-  const [messagesUsed, setMessagesUsed] = useState(0);
-  const [userContext, setUserContext] = useState<MascotContext | null>(null);
+  // null até o servidor responder.
+  const [remaining, setRemaining] = useState<number | null>(null);
   const [lastFailedText, setLastFailedText] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
   useEffect(() => {
-    Promise.all([
-      getTodayCount(),
-      AsyncStorage.getItem(CHAT_HISTORY_KEY),
-    ]).then(([count, rawHistory]) => {
-      setMessagesUsed(count);
-      if (rawHistory) {
-        const history: IMessage[] = JSON.parse(rawHistory);
-        if (history.length > 0) setMessages(history);
-      }
-    });
-
-    mascotService.getContext()
-      .then(setUserContext)
-      .catch(() => {}); // chat funciona normalmente sem contexto
+    AsyncStorage.multiRemove(LEGACY_KEYS).catch(() => {});
+    mascotService.getHistory()
+      .then(({ messages: saved, remaining: left }) => {
+        setRemaining(left);
+        const past = saved
+          .flatMap((m): IMessage[] => [
+            { id: `${m.id}-u`, text: m.prompt, sender: 'user' },
+            { id: `${m.id}-b`, text: m.response, sender: 'bot' },
+          ])
+          .reverse();
+        setMessages((current) => [...current.filter((m) => m.id !== 'welcome'), ...past, WELCOME_MESSAGE]);
+      })
+      .catch(() => {}); // sem histórico, o chat segue funcionando
   }, []);
 
-  useEffect(() => {
-    const slice = messages.slice(0, MAX_HISTORY);
-    AsyncStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(slice));
-  }, [messages]);
-
-  const remaining = Math.max(DAILY_LIMIT - messagesUsed, 0);
-  const limitReached = remaining <= 0;
+  const limitReached = remaining === 0;
 
   // Painel de simulação de estados (gravação): força digitando, erro ou conversa vazia.
   const showTyping = loading || forced === 'loading';
@@ -117,11 +86,15 @@ function MascotChat() {
   const isEmpty = visibleMessages.length === 1 && visibleMessages[0].id === 'welcome';
 
   const handleClearHistory = async () => {
-    await AsyncStorage.multiRemove([CHAT_HISTORY_KEY, CHAT_LIMIT_KEY]);
-    setMessages([WELCOME_MESSAGE]);
-    setMessagesUsed(0);
-    setLastFailedText(null);
     setConfirmClear(false);
+    try {
+      await mascotService.clearHistory();
+    } catch {
+      toastService.error('Não consegui apagar agora. Tente de novo.');
+      return;
+    }
+    setMessages([WELCOME_MESSAGE]);
+    setLastFailedText(null);
     toastService.info('Conversa apagada.');
   };
 
@@ -141,34 +114,16 @@ function MascotChat() {
     setLoading(true);
 
     try {
-      const historyForApi = messages
-        .filter((m) => !m.failed)
-        .slice(0, HISTORY_CONTEXT_SIZE)
-        .reverse()
-        .map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text }));
-
-      const response = await api.post(
-        '/ai-support/ask',
-        {
-          userQuestion: userMessageText,
-          treatmentData: userContext?.treatments ?? [],
-          calendarData: userContext?.emotionSummary ?? [],
-          history: historyForApi,
-        },
-        { timeout: 30000 }
-      );
-
-      const botText = response.data?.response ?? 'Sinto muito, recebi uma resposta vazia. Pode repetir? 💜';
+      const reply = await mascotService.ask(userMessageText);
 
       const botResponse: IMessage = {
         id: nextMsgId(),
-        text: botText,
+        text: reply.response || 'Sinto muito, recebi uma resposta vazia. Pode repetir? 💜',
         sender: 'bot',
       };
 
       setMessages(prev => [botResponse, ...prev]);
-      const newCount = await incrementTodayCount();
-      setMessagesUsed(newCount);
+      setRemaining(reply.remaining);
 
       setTimeout(() => {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
@@ -176,6 +131,12 @@ function MascotChat() {
 
     } catch (error: any) {
       const status = error?.response?.status;
+      if (error?.response?.data?.code === 'DAILY_LIMIT_REACHED') {
+        setRemaining(0);
+        setInputText(userMessageText);
+        setMessages(prev => prev.filter((m) => m.id !== userMessage.id));
+        return;
+      }
       if (status === 429) {
         toastService.error('Muitas mensagens em pouco tempo. Aguarde um momento! 💜');
       }
@@ -203,7 +164,8 @@ function MascotChat() {
       <View style={styles.infoBar} accessibilityRole="text">
         <Feather name="info" size={iconSize.sm} color={color.text.info} />
         <Text style={styles.infoText}>
-          Respostas informativas, não substituem sua equipe de saúde · {remaining} {remaining === 1 ? 'mensagem restante' : 'mensagens restantes'} hoje
+          Respostas informativas, não substituem sua equipe de saúde
+          {remaining !== null && ` · ${remaining} ${remaining === 1 ? 'mensagem restante' : 'mensagens restantes'} hoje`}
         </Text>
         <Pressable
           onPress={() => setConfirmClear(true)}
@@ -315,7 +277,8 @@ function MascotChat() {
       <ConfirmDialog
         visible={confirmClear}
         title="Apagar a conversa?"
-        message="Todo o histórico com o mascote será apagado deste aparelho."
+        // TEXTO PROVISÓRIO — revisão jurídica do CESMAC.
+        message="O mascote esquece a conversa. Ela é apagada do servidor."
         confirmLabel="Apagar conversa"
         cancelLabel="Manter"
         destructive

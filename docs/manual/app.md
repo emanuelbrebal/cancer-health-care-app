@@ -107,8 +107,8 @@ Em **Configurações da conta → Editar notificações**: ligar ou desligar lem
 ## 5. Mascote Virtual *(precisa do consentimento "Mascote com IA")*
 
 - O mascote é uma **inteligência artificial**. Ele acolhe e orienta, mas **não é profissional de saúde**, não dá diagnóstico e não receita.
-- Limite de **30 mensagens por dia**. O app mostra quantas ainda restam.
-- As últimas 20 mensagens ficam salvas no aparelho e são apagadas ao sair da conta.
+- Limite de **30 mensagens por dia**, por conta. O app mostra quantas ainda restam.
+- O mascote lembra as últimas 20 mensagens suas, guardadas no servidor sem seu nome. **Limpar conversa** apaga essa memória.
 - Se o consentimento de **Dados de saúde** também estiver ativo, o mascote usa um resumo dos seus tratamentos e do humor da última semana para personalizar a conversa. **Seu nome, e-mail e telefone nunca são enviados.**
 - Em situação de risco, o mascote orienta a procurar o CVV (188) ou o SAMU (192).
 

@@ -31,6 +31,7 @@ describe('UsersService — ações do painel sobre contas', () => {
       },
       adminActionLog: { create: jest.fn().mockResolvedValue({}) },
       patientSupportLog: { deleteMany: jest.fn().mockResolvedValue({}) },
+      mascotDailyUsage: { deleteMany: jest.fn().mockResolvedValue({}) },
       dailyLogAudit: { updateMany: jest.fn().mockResolvedValue({}) },
       userDeletionLog: { create: jest.fn().mockResolvedValue({}) },
     };

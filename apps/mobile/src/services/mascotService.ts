@@ -1,29 +1,32 @@
 import api from './api';
 
-export interface MascotProfile {
-  name: string | null;
-  pronoun: string | null;
-  role: string;
-  age: number | null;
+export interface MascotExchange {
+  id: string;
+  prompt: string;
+  response: string;
 }
 
-export interface MascotContext {
-  profile: MascotProfile | null;
-  treatments: {
-    name: string;
-    frequency: string;
-    startTime: string;
-    endDate: string;
-  }[];
-  emotionSummary: {
-    date: string;
-    emotes: string[];
-  }[];
+export interface MascotHistory {
+  messages: MascotExchange[];
+  remaining: number;
 }
 
+export interface MascotReply {
+  response: string;
+  remaining: number;
+  emergency: boolean;
+}
+
+// A conversa e o limite diário ficam no servidor: nada disso é guardado no aparelho.
 const mascotService = {
-  getContext: (): Promise<MascotContext> =>
-    api.get('/ai-support/context').then(r => r.data),
+  getHistory: (): Promise<MascotHistory> =>
+    api.get('/ai-support/history').then((r) => r.data),
+
+  clearHistory: (): Promise<void> =>
+    api.delete('/ai-support/history').then(() => undefined),
+
+  ask: (userQuestion: string): Promise<MascotReply> =>
+    api.post('/ai-support/ask', { userQuestion }, { timeout: 30000 }).then((r) => r.data),
 };
 
 export default mascotService;

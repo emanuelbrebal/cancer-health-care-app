@@ -26,8 +26,9 @@ export const CONSENTS: ConsentInfo[] = [
     purpose: 'AI_MASCOT',
     title: 'Mascote com inteligência artificial',
     unlocks: 'Conversa com o mascote',
-    what: 'As mensagens que você envia ao mascote e, se o consentimento de dados de saúde estiver ativo, um resumo dos seus tratamentos e do seu humor recente.',
-    why: 'Gerar respostas de acolhimento. O mascote é uma IA: não é profissional de saúde, não dá diagnóstico e não substitui sua equipe médica.',
+    // TEXTO PROVISÓRIO — revisão jurídica do CESMAC.
+    what: 'Suas mensagens e as respostas: as últimas 20 ficam guardadas no servidor, sem seu nome, até você apagar a conversa ou excluir a conta. Com o consentimento de dados de saúde, um resumo dos tratamentos e do humor recente vai para a IA e não é guardado.',
+    why: 'Gerar respostas de acolhimento e lembrar a conversa. O mascote é uma IA: não é profissional de saúde, não dá diagnóstico e não substitui sua equipe médica.',
     sharedWith: 'Groq, empresa que processa as mensagens em servidores fora do Brasil.',
     ifDenied: 'A conversa com o mascote fica indisponível.',
   },

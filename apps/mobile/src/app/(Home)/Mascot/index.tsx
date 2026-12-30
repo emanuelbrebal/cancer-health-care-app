@@ -20,7 +20,8 @@ export default function HomeMascot() {
             description="Um companheiro calmo e paciente para tirar dúvidas sobre oncologia e saúde mental. Entre na sua conta para conversar."
             benefits={[
                 'Respostas acolhedoras a qualquer hora',
-                'Histórico salvo só no seu aparelho',
+                // TEXTO PROVISÓRIO — revisão jurídica do CESMAC.
+                'Lembra suas últimas conversas, sem seu nome',
                 'Gratuito',
             ]}
         />
