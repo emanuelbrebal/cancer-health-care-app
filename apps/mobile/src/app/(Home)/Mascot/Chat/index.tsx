@@ -20,6 +20,7 @@ import { ConfirmDialog } from '@/src/components/ds/ConfirmDialog';
 import { useUxDebugStore } from '@/src/store/useUxDebugStore';
 import { color, iconSize, layout, radius, space, touch, typography } from '@/src/constants/tokens';
 import { withConsent } from '@/src/components/auth/ConsentGate';
+import { todayLocal } from '@/src/utils/localDate';
 
 const DAILY_LIMIT = 30;
 const CHAT_LIMIT_KEY = 'oncomente:chat-daily-limit';
@@ -61,14 +62,12 @@ async function getTodayCount(): Promise<number> {
   const raw = await AsyncStorage.getItem(CHAT_LIMIT_KEY);
   if (!raw) return 0;
   const record: ChatLimitRecord = JSON.parse(raw);
-  const today = new Date().toISOString().slice(0, 10);
-  return record.date === today ? record.count : 0;
+  return record.date === todayLocal() ? record.count : 0;
 }
 
 async function incrementTodayCount(): Promise<number> {
-  const today = new Date().toISOString().slice(0, 10);
   const count = (await getTodayCount()) + 1;
-  await AsyncStorage.setItem(CHAT_LIMIT_KEY, JSON.stringify({ date: today, count }));
+  await AsyncStorage.setItem(CHAT_LIMIT_KEY, JSON.stringify({ date: todayLocal(), count }));
   return count;
 }
 
