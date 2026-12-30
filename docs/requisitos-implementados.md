@@ -63,7 +63,7 @@
 | RF-M02 | Contexto personalizado (tratamentos ativos e humor de 7 dias) montado no servidor | Implementado | `mascot.service.ts` (`getUserContext`) |
 | RF-M03 | Validação da resposta (sem dosagem, sem promessa de cura, sem markdown, pt-BR) com fallback | Implementado | `mascot.service.ts` (`validateResponse`); `mascot.service.spec.ts` |
 | RF-M04 | Protocolo de emergência por palavras-chave, sem chamar a IA | Implementado | `mascot.service.ts` (`isEmergency`) |
-| RF-M05 | Limite de 30 mensagens/dia e histórico local das últimas 20 | Implementado (no app) | `Mascot/Chat/index.tsx` |
+| RF-M05 | Limite de 30 mensagens/dia por conta e memória das últimas 20 no servidor | Implementado | `mascot/mascot.service.ts` |
 | RF-M06 | Mascote customizável (aparência) | **Não implementado** | — |
 
 ### 1.6 Privacidade e consentimento (LGPD)
