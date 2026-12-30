@@ -1,6 +1,6 @@
 # Correções da sessão de check-up (29/12/2026)
 
-Base: `origin/main` @ `9ee2d33`. Planos de origem: `tasks/fixes-manual/` 01, 02 e 03 (branches locais antigas). Commits locais, sem push e sem PR.
+Base: `origin/main` @ `9ee2d33`. Planos de origem: `tasks/fixes-manual/` 01, 02 e 03 (branches locais antigas). Um PR por correção, sem merge.
 
 ## Stage de Execução — Entregáveis
 
