@@ -9,6 +9,7 @@ const LOCAL_DATA_KEYS = [
   'oncomente:notifications:consent',
   'oncomente-treatment-local-ids',
   'oncomente:chat-history',
+  'oncomente:chat-daily-limit',
 ];
 
 export const useAuthStore = createAuthStore(
